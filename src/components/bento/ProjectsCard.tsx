@@ -22,7 +22,7 @@ const featuredProjects = [
     description: "AI-powered Baccalaureate prep platform",
     category: "web" as const,
     href: "/docs/projects/jomnouy",
-    liveUrl: "https://jomnouy.me",
+    liveUrl: "https://jomnouy.ctey.dev",
   },
   {
     title: "Pocket No",
