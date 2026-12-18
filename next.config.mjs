@@ -5,6 +5,10 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  // Project pages embed screenshots straight from each repo's README.
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: 'raw.githubusercontent.com', pathname: '/Chinteyley/**' }],
+  },
   async redirects() {
     return [
       {
