@@ -1,24 +1,20 @@
 ---
 title: Introducing my projects
-description: "Browse Chintey Ley's web, mobile, and machine learning projects with detailed documentation, tech stacks, live demos, and source code links."
+description: "Browse Chintey's web, mobile, agent, hardware, and machine learning projects, with tech stacks, live demos, and source links."
 icon: FolderKanban
 ---
 
-I have worked on several projects that showcase my skills and expertise in web and mobile development, machine learning, and interactive applications. These projects range from full-stack web platforms and mobile apps to AI-powered tools and fun browser-based games. Click on a project below to learn more about its features, tech stack, and development process.
+Here is everything I have built that has a write-up: web and mobile apps, a Mac menu bar kitten, agents, developer tools, hardware, Solana apps, and a few models. Many of the recent ones started as hackathon entries. Open a project to see what it does, how it works, and where to try it.
 
-## Project Categories
-
-My projects generally fall into four categories, each reflecting a different area of my development experience.
-
-**Web Applications** -- These are full-stack projects built with frameworks like Next.js and Angular. They include platforms for job searching, note-taking, attendance management, and educational tools. Most of these projects use server-side rendering, REST APIs, and modern frontend patterns to deliver responsive and accessible user interfaces.
-
-**Mobile Apps** -- Cross-platform mobile applications built with React Native and Expo or Flutter. These apps target both iOS and Android from a single codebase. My mobile work includes SnapPosts, a poster generation app that combines camera capture with AI-powered design, as well as other utility apps focused on practical everyday use.
-
-**Machine Learning** -- AI-powered tools and experiments using PyTorch, TensorFlow, and computer vision techniques. These projects explore generative models, image classification, and predictive analytics. They include work with generative adversarial networks for image synthesis and wildlife species classification from photo data.
-
-**macOS Apps** -- Native macOS applications built with Swift and SwiftUI. These are lightweight, focused utilities designed for the Mac desktop experience.
+## Web apps
 
 <Cards>
+    <Card
+        href="/docs/projects/airlock"
+        title="Airlock"
+    >
+        Drafts referral letters with cloud Gemini while patient identifiers stay on the device.
+    </Card>
     <Card
         href="/docs/projects/attendance-system"
         title="Attendance System"
@@ -32,16 +28,28 @@ My projects generally fall into four categories, each reflecting a different are
         Simple countdown timer to help students track exam dates.
     </Card>
     <Card
+        href="/docs/projects/dit"
+        title="Dit"
+    >
+        One-switch Morse keyer that expands abbreviations into spoken sentences.
+    </Card>
+    <Card
+        href="/docs/projects/fineprint"
+        title="Fineprint"
+    >
+        Chat-free negotiator for leases, job offers, and contracts, with redlines and scenarios.
+    </Card>
+    <Card
+        href="/docs/projects/first-cut"
+        title="First Cut"
+    >
+        Turns a fuzzy side-project idea into tonight's Now, Later and Cut list.
+    </Card>
+    <Card
         href="/docs/projects/job-finding"
         title="Job Finding"
     >
         Platform for students to search and apply for job opportunities.
-    </Card>
-    <Card
-        href="/docs/projects/note-taking"
-        title="Note-Taking"
-    >
-        Intuitive web app for managing and organizing personal notes.
     </Card>
     <Card
         href="/docs/projects/jomnouy"
@@ -50,40 +58,10 @@ My projects generally fall into four categories, each reflecting a different are
         AI-powered National Baccalaureate prep platform for Cambodian students.
     </Card>
     <Card
-        href="/docs/projects/snapposts"
-        title="SnapPosts (Mobile App)"
+        href="/docs/projects/note-taking"
+        title="Note-Taking"
     >
-        Mobile app for turning a photo into a shareable social poster.
-    </Card>
-    <Card
-        href="/docs/projects/pocket-no"
-        title="Pocket No (Mobile App)"
-    >
-        iOS-first refusal app with instant copy, browse, favorites, and Apple Intelligence personalization.
-    </Card>
-    <Card
-        href="/docs/projects/portfolio"
-        title="Portfolio"
-    >
-        Personal portfolio website showcasing my skills and projects.
-    </Card>
-    <Card
-        href="/docs/projects/anime-face-gan"
-        title="Anime Face GAN"
-    >
-        Deep learning project using generative adversarial networks to create anime-style faces.
-    </Card>
-    <Card
-        href="/docs/projects/wild-life-prediction"
-        title="Wildlife Prediction"
-    >
-        Machine learning model for predicting and classifying wildlife species from image data.
-    </Card>
-    <Card
-        href="/docs/projects/password-game"
-        title="Password Game"
-    >
-        Flutter app that walks you through building a stronger password.
+        Intuitive web app for managing and organizing personal notes.
     </Card>
     <Card
         href="/docs/projects/personality-quiz"
@@ -92,9 +70,236 @@ My projects generally fall into four categories, each reflecting a different are
         Fun web-based quiz application that determines your personality type based on your answers.
     </Card>
     <Card
+        href="/docs/projects/portfolio"
+        title="Portfolio"
+    >
+        Personal portfolio website showcasing my skills and projects.
+    </Card>
+    <Card
+        href="/docs/projects/unsolicited-coverage"
+        title="Unsolicited Coverage"
+    >
+        Email a video link and get a deadpan Hollywood coverage report back.
+    </Card>
+    <Card
+        href="/docs/projects/yeet"
+        title="yeet"
+    >
+        One-button web game where the last click owns the page.
+    </Card>
+</Cards>
+
+## Mobile apps
+
+<Cards>
+    <Card
+        href="/docs/projects/password-game"
+        title="Password Game"
+    >
+        Flutter app that walks you through building a stronger password.
+    </Card>
+    <Card
+        href="/docs/projects/pocket-no"
+        title="Pocket No (Mobile App)"
+    >
+        iOS-first refusal app with instant copy, browse, favorites, and Apple Intelligence personalization.
+    </Card>
+    <Card
+        href="/docs/projects/snapposts"
+        title="SnapPosts (Mobile App)"
+    >
+        Mobile app for turning a photo into a shareable social poster.
+    </Card>
+</Cards>
+
+## macOS apps
+
+<Cards>
+    <Card
         href="/docs/projects/neko"
         title="Neko"
     >
         A free menu bar kitten that follows your mouse on macOS.
+    </Card>
+</Cards>
+
+## AI agents
+
+<Cards>
+    <Card
+        href="/docs/projects/checked-twice"
+        title="Checked Twice"
+    >
+        A gift agent that lists five real gifts, each re-checked live on the store's own page.
+    </Card>
+    <Card
+        href="/docs/projects/lumen-zero-dark-factory"
+        title="Lumen Zero"
+    >
+        A four-seat agent factory that built a four-stage service with no human messages.
+    </Card>
+    <Card
+        href="/docs/projects/mender"
+        title="Mender"
+    >
+        A CI agent that reproduces a red build and opens the smallest verified fix as a PR.
+    </Card>
+    <Card
+        href="/docs/projects/releasecrew"
+        title="ReleaseCrew"
+    >
+        An agent crew that turns a GitHub release into a verified changelog, thread and trailer.
+    </Card>
+    <Card
+        href="/docs/projects/sea-trial"
+        title="Sea Trial"
+    >
+        Tests each claim on a startup's site in its own sandbox and records the proof.
+    </Card>
+    <Card
+        href="/docs/projects/shipreel"
+        title="Shipreel"
+    >
+        Turns a GitHub repo into a narrated, scored launch trailer.
+    </Card>
+    <Card
+        href="/docs/projects/sticker-shock"
+        title="Sticker Shock"
+    >
+        Rehearses a SaaS price change on 1,000 accounts before it reaches billing.
+    </Card>
+    <Card
+        href="/docs/projects/think-fast"
+        title="Think Fast"
+    >
+        Races Kimi K3.1 Pro on chess puzzles under one clock, Cerebras speed against GPU speed.
+    </Card>
+</Cards>
+
+## Developer tools
+
+<Cards>
+    <Card
+        href="/docs/projects/heimdall"
+        title="Heimdall"
+    >
+        A Bifrost gateway plugin that checks LLM answers for stale facts with live search.
+    </Card>
+    <Card
+        href="/docs/projects/hermes-glance"
+        title="Glance"
+    >
+        A Hermes Agent plugin that diffs app screenshots before a UI change is called done.
+    </Card>
+    <Card
+        href="/docs/projects/interleave"
+        title="Interleave"
+    >
+        Forks a paused Firecracker VM into parallel timelines to find the race that breaks.
+    </Card>
+    <Card
+        href="/docs/projects/openui-godot"
+        title="openui-godot"
+    >
+        An OpenUI Lang parser and native Control renderer for Godot 4 in pure GDScript.
+    </Card>
+    <Card
+        href="/docs/projects/schism"
+        title="SCHISM"
+    >
+        Audits a whole implementation against its whole spec in one long-context model call.
+    </Card>
+    <Card
+        href="/docs/projects/search-api-hillclimb"
+        title="Search API Hillclimb"
+    >
+        A hill-climb benchmark of 10 web search APIs on hard coding questions.
+    </Card>
+    <Card
+        href="/docs/projects/tiktok-break"
+        title="tiktok-break"
+    >
+        Plays your TikTok feed in a Claude Code pane while Claude works.
+    </Card>
+</Cards>
+
+## Hardware
+
+<Cards>
+    <Card
+        href="/docs/projects/afterimage"
+        title="AFTERIMAGE"
+    >
+        A QNX 8.0 camera broker that revokes one app's shared memory at the kernel level.
+    </Card>
+    <Card
+        href="/docs/projects/esp-kvm"
+        title="ESP-KVM"
+    >
+        Turns a $4 ESP32-S3 into a Wi-Fi USB keyboard and trackpad you drive from your phone.
+    </Card>
+    <Card
+        href="/docs/projects/traceburn"
+        title="TraceBurn"
+    >
+        Turns an AI answer into a clickable RP2040 PCB you can export to KiCad and JLCPCB.
+    </Card>
+</Cards>
+
+## Crypto
+
+<Cards>
+    <Card
+        href="/docs/projects/basislab"
+        title="BasisLab"
+    >
+        Solana LP planner, survivorship-free pool backtester, and basis desk.
+    </Card>
+    <Card
+        href="/docs/projects/geckoguard"
+        title="GeckoGuard"
+    >
+        Solana due-diligence agent and MCP server with every number cited to live data.
+    </Card>
+    <Card
+        href="/docs/projects/paytail"
+        title="PayTail"
+    >
+        Pay in local currency with any Solana token, plus plain-English token safety checks.
+    </Card>
+    <Card
+        href="/docs/projects/seekerpulse"
+        title="SeekerPulse"
+    >
+        Native Seeker app for token safety scans, price alerts, and tap-to-pay QR.
+    </Card>
+    <Card
+        href="/docs/projects/tailpulse"
+        title="TailPulse"
+    >
+        Solana analytics on launchpad survival, treasury risk, and narrative rotation.
+    </Card>
+</Cards>
+
+## Machine learning
+
+<Cards>
+    <Card
+        href="/docs/projects/anime-face-gan"
+        title="Anime Face GAN"
+    >
+        Deep learning project using generative adversarial networks to create anime-style faces.
+    </Card>
+    <Card
+        href="/docs/projects/muspatrol"
+        title="MusPatrol"
+    >
+        Offline dengue patrol that names water containers with CLIP in the browser.
+    </Card>
+    <Card
+        href="/docs/projects/wild-life-prediction"
+        title="Wildlife Prediction"
+    >
+        Machine learning model for predicting and classifying wildlife species from image data.
     </Card>
 </Cards>

@@ -1,0 +1,51 @@
+---
+title: Glance — Project Notes
+description: "A Hermes Agent plugin that screenshots the running iOS or Android app before and after a UI edit and sends the agent back if nothing changed."
+icon: ScanEye
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Glance is a plugin for Hermes Agent. Its tagline is "It said done. It never looked." Glance won't let the agent call a UI change done until it has looked at the running app.
+
+It screenshots the iOS Simulator or an Android emulator right before the agent's first UI edit, screenshots it again when the agent checks its work, and diffs the two. If the edit changed nothing, crashed to an error screen, or left the screen blank, Glance sends the agent back to fix it. The verdicts are plain image checks with no model calls, and Glance makes no network calls of its own.
+
+![Glance compare card in Hermes Desktop](https://raw.githubusercontent.com/Chinteyley/hermes-glance/main/docs/desktop-pass-card.png)
+
+### Features
+
+- Takes a baseline screenshot when the agent edits a UI file (`.tsx`, `.css`, `.swift`, `.kt`, `.dart` and more)
+- `glance_check` waits for Fast Refresh, then captures until two frames in a row match
+- Writes one compare image: before and after side by side, changed regions boxed in red, and a verdict bar
+- Verdicts: `PASS`, `NO_CHANGE`, `ERROR_SCREEN`, `BLANK`, `NO_BASELINE` and `NO_TARGET`
+- On `PASS`, shows the agent the compare image through Hermes' own `vision_analyze`, so it can spot an element it removed by accident
+- Blocks the agent from finishing if it never checked, edited again after checking, or failed the last check
+- A before and after slider in Hermes Desktop
+- `hermes glance doctor` to confirm a device is visible
+
+### Tech Stack
+
+- Python
+- Pillow
+- Hermes Agent plugin hooks
+- `xcrun simctl` and `adb`
+
+### How It Works
+
+1. **Baseline.** The `pre_tool_call` hook screenshots the screen before a UI edit lands. Capture is capped at about 3.6 seconds and never blocks the edit.
+2. **Check.** The agent calls `glance_check`. Glance waits for the screen to settle and diffs it against the baseline.
+3. **See.** On `PASS`, the compare image goes into the agent's context.
+4. **Gate.** The `pre_verify` hook sends the agent back when the check is missing, stale or failed, at most twice per turn.
+5. **Show.** The `transform_llm_output` hook attaches the compare image to the final reply.
+
+The top 7% of the frame is masked so the status bar clock doesn't count as a change. Every threshold was tuned on real iPhone 18 Pro screenshots, and the fixture eval catches 11 of 11 cases. Android capture is implemented and unit-tested but has not been run against a live emulator yet.
+
+### Links
+
+- Install with `hermes plugins install Chinteyley/hermes-glance`
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="hermes-glance"
+/>

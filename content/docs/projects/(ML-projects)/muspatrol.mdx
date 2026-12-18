@@ -1,0 +1,44 @@
+---
+title: MusPatrol — Project Notes
+description: "An offline dengue patrol app for after the rain: CLIP in the browser names a water container and a rules table says what to do with it."
+icon: Bug
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+MusPatrol (មូស Patrol, "mosquito patrol") sends you outside for a 10-minute patrol after a downpour in Phnom Penh. You find the small things that hold water, where *Aedes* mosquitoes breed, and tip, scrub, cover, or toss them. Rainy season is dengue season, and this is the boring, correct advice made quick to follow.
+
+I built it from 9 to 11 Oct 2026 for the DEV Hacktoberfest Open-Source AI Challenge, Week 1: Touch Grass. Open models run in the browser because the photos are of people's homes, storms knock out mobile data, and a neighborhood volunteer should not need an API key.
+
+### Features
+
+- Snap a container and CLIP suggests the top 3 types
+- Confirm the type and say whether there is water inside
+- A rules table prints the action, TIP, SCRUB, COVER, TOSS, CHANGE, or REPORT, in English with a short Khmer line
+- A tally for the patrol and a report at the end
+- A patrol window from Open-Meteo rain data, Phnom Penh by default
+- A judge mode with sample photos from Wikimedia Commons, so it works with no camera
+- Installable as a PWA
+
+### Tech Stack
+
+- React 19, TypeScript, Vite, React Router
+- Transformers.js running the CLIP vision model in a web worker
+- MediaPipe LLM Inference for Gemma 4 E2B on WebGPU
+- `vite-plugin-pwa`, idb-keyval, Vitest, Bun
+
+### How It Works
+
+CLIP compares the photo against text embeddings of container labels that are computed ahead of time and committed to the repo. A plain TypeScript rules table, not a model, decides the health action. At the end of a patrol, Gemma 4 E2B can rewrite the report on a WebGPU laptop. A validator checks the rewrite, and if Gemma invents a container that was not in the tally, the app throws its text away and uses a template.
+
+On 10 sample photos on CPU, CLIP got 8 of 10 right as its top pick and 10 of 10 in its top 3, at 43 ms mean. The CLIP model is 53.3 MB. Gemma's 2.00 GB model was not run on the build machine because it had no WebGPU, so the template report is the default. An outdoor field test and a native-speaker Khmer review are still open.
+
+### Links
+
+- [Live site](https://muspatrol.vercel.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="muspatrol"
+/>

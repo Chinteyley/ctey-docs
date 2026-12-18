@@ -1,0 +1,52 @@
+---
+title: Airlock — Project Notes
+description: "Draft clinical referral letters with cloud Gemini while every patient identifier stays on the device, using Firebase AI Logic hybrid inference."
+icon: LockKeyhole
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Clinicians, therapists, and social workers spend hours turning session notes into referral letters. A cloud model writes those letters well, but pasting a note into one sends the client's name, birth date, address, and diagnosis to a server the clinic does not control. A small on-device model keeps the note private but writes a weaker letter.
+
+Airlock uses both. The on-device model finds every identifier, only tokens go to the cloud, and the real names come back on the device. It runs in Chrome on desktop with Gemini Nano, and on iPhone with Apple's on-device model.
+
+### Features
+
+- On-device identifier scan with Gemini Nano in Chrome, backed by pattern detectors for phones, emails, record numbers, and dates
+- A review step: click a highlight to release it, or select text to hold something the scan missed
+- Typed tokens such as `[PATIENT_1]` and `[DOB_1] (age 54)` replace each identifier before anything leaves
+- A leak check before sending: Send stays locked until the prompt contains zero held values
+- A wire panel that shows the actual request body the Firebase SDK sent, its HTTP status, and the held-value count
+- Local restore of real names by plain string substitution, not by a model
+- An Audit tab that measures, on your own machine, how many labeled identifiers would still reach the cloud
+- An iOS app with the same flow on Apple Foundation Models
+
+### Tech Stack
+
+- React 19, TypeScript, Vite, Bun
+- Firebase AI Logic (Gemini Developer API) with hybrid on-device inference
+- Firebase App Check, Authentication, Cloud Firestore, Remote Config, and Hosting
+- Swift and Apple Foundation Models for iOS
+
+### How It Works
+
+1. Identifier detection runs `ONLY_ON_DEVICE` with JSON-constrained output. If no on-device model is ready, Airlock stays sealed: patterns and a manual review stand in, and the raw note is never sent instead.
+2. Drafting runs `PREFER_IN_CLOUD` on the redacted note. If the cloud call fails, the SDK drafts on the device and the wire panel shows the failed request.
+3. Firestore stores only the redacted note and the tokenized letter. The app scans each record for held values before writing, and the security rules reject any record that reports a leak.
+4. Remote Config holds the policy name, the drafting model, and the drafting instructions, so they can change without a release.
+
+On an M3 Pro with Chrome's Gemini Nano, three audit runs leaked 0 of 128 labeled identifiers on the tuning notes and 0 of 65 on held-out notes. Patterns alone leaked 40 and 37. Every note in the fixtures is synthetic.
+
+### What I Learned
+
+A small model's output changes from run to run. Earlier versions missed one to three identifiers on some runs, like a city on its own or a name in a signature line. That is why Airlock runs a second pass for places and organizations, adds signature and relation backstops, keeps a human review step, and checks the real outgoing request instead of trusting the scan. Redaction also has a limit. A rare diagnosis or a distinctive story can still identify someone, so the clinician stays responsible for what they send.
+
+### Links
+
+- [Live site](https://airlock-hybrid-2026.web.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="airlock"
+/>

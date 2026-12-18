@@ -1,0 +1,42 @@
+---
+title: ESP-KVM — Project Notes
+description: "Firmware that turns a $4 ESP32-S3 into a Wi-Fi USB keyboard, trackpad, media remote, keep-awake dongle, and macro runner, flashed from the browser."
+icon: Keyboard
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+ESP-KVM turns a cheap ESP32-S3 board into a USB keyboard and mouse you drive from your phone. Plug it into a headless Mac mini, a mini PC, or a homelab server, join its Wi-Fi, and type from a browser. Because it shows up as real USB hardware, it works where software remote tools cannot: macOS Setup Assistant, FileVault login, Recovery Mode, Windows setup, a Linux console, and UEFI or BIOS screens.
+
+### Features
+
+- Enumerates as a standard USB keyboard, mouse, and media controller, with no drivers
+- Runs its own Wi-Fi hotspot with a captive portal, and can also join your home Wi-Fi at `esp-kvm.local`
+- Keyboard tab that captures your physical keyboard, plus a soft keyboard for phones, sticky modifiers, and Mac, Windows, and BIOS shortcuts
+- Trackpad tab with tap, two-finger right-click and scroll, drag lock, and an on-chip mouse jiggler that keeps running after you close the browser
+- Paste tab that types long passwords or commands at fast, normal, or BIOS-safe speeds
+- Macro runner with a small script language: `STRING`, `DELAY`, key combos, and `REPEAT`
+- Over-the-air firmware updates from the settings page
+- The `BOOT` button toggles keep-awake, and holding it for 5 seconds resets the Wi-Fi settings
+- One-click install from Chrome or Edge with ESP Web Tools
+
+### Tech Stack
+
+- C++ on the Arduino framework, built with PlatformIO
+- ESP32-S3 native USB through TinyUSB
+- A single-file web UI stored in flash
+- ESP Web Tools and GitHub Pages for browser flashing
+
+### How It Works
+
+The web UI lives in flash and needs no internet. It sends newline-separated HID commands to `POST /api/ev`, such as key down, key up, a modifier plus key tap, media keys, and relative mouse moves. The firmware turns those into USB HID reports on the board's native USB port. `POST /api/type` types a plain text body. The default build needs no PSRAM and fits on 4 MB, 8 MB, and 16 MB boards, including the ESP32-S3 SuperMini, the Seeed XIAO ESP32S3, and the ESP32-S3-DevKitC-1.
+
+### Links
+
+- [Install in the browser](https://chinteyley.github.io/esp-kvm/)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="esp-kvm"
+/>

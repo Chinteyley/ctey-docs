@@ -20,20 +20,20 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    template: '%s | Chintey Ley',
-    default: 'Chintey Ley - Software Developer',
+    template: '%s | Chintey',
+    default: 'Chintey - Software Developer',
   },
   description:
-    'Project docs for Chintey Ley: TypeScript, Next.js, React, and macOS work, plus live product links.',
+    'Project docs for Chintey: TypeScript, Next.js, React, and macOS work, plus live product links.',
   keywords: [...SITE_KEYWORDS],
   authors: [
     {
-      name: 'Chintey Ley',
+      name: 'Chintey',
       url: BRAND_HOME_URL,
     },
   ],
-  creator: 'Chintey Ley',
-  publisher: 'Chintey Ley',
+  creator: 'Chintey',
+  publisher: 'Chintey',
   robots: {
     index: true,
     follow: true,
@@ -46,13 +46,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: SITE_URL,
-    siteName: 'Chintey Ley',
+    siteName: 'Chintey',
     images: [
       {
         url: `${SITE_URL}/og/image.png`,
         width: 1200,
         height: 630,
-        alt: 'Chintey Ley project docs',
+        alt: 'Chintey project docs',
       },
     ],
   },
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og/image.png`,
         width: 1200,
         height: 630,
-        alt: 'Chintey Ley project docs',
+        alt: 'Chintey project docs',
       },
     ],
   },

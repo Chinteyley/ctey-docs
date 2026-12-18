@@ -1,0 +1,49 @@
+---
+title: Dit — Project Notes
+description: "A one-switch Morse code keyer that expands short abbreviations into full sentences and speaks them aloud, for people with one reliable movement."
+icon: Radio
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Dit is a free browser app for someone who can make only one reliable movement: a blink, a finger twitch, or a switch press. They key Morse code with that one movement, Dit expands short abbreviations into full sentences, and the sentence is spoken aloud. Keying `i w t g o` says "I want to go outside."
+
+It is built for two people. The speaker has a severe motor impairment and one input. The partner, a caregiver or nurse, reads the large display, hears the voice, talks back, and changes settings. I built it for Kiroween 2026 in the Resurrection category.
+
+### Features
+
+- One input: Space, Enter, a switch, a press anywhere on the main panel, or an opt-in webcam blink; press length decides dot or dash
+- An adaptive timing engine that starts at 6 words per minute and follows the speaker's own rhythm
+- A live Morse tape that shows each dot and dash as it is keyed and writes each finished letter under its code
+- Command codes to speak, pick a suggestion, delete a letter, or sound a help alarm
+- Abbreviation expansion into up to 3 full sentences that fit the conversation
+- Conversation context from an optional Listen toggle or a line the partner types
+- A partner display in large, high-contrast type that can flip 180° to read across a bed
+- Onboarding in under a minute: pick an input, make 5 practice presses, learn the commands
+
+### Tech Stack
+
+- Next.js 16, React 19, TypeScript, Zod
+- MediaPipe Face Landmarker for blink input, run on the device
+- An OpenAI-compatible model for expansion (DeepSeek V4.1 Flash on Fireworks by default), with an on-device fallback
+- Groq Whisper as the speech-to-text fallback for Listen
+- Vitest and fast-check, Bun
+
+### How It Works
+
+1. The browser waits 300 ms after the last keyed change, then calls `/api/expand` with the typed text and the last 10 conversation turns.
+2. The route checks the origin, caps the body at 16 KB, validates it, and asks the model for up to 5 sentences. For initials, a sentence passes only if it has one word per letter, in order, each starting with its letter. The first 3 that pass are shown.
+3. With no key, no network, or a timeout, an on-device expander answers instead, and each suggestion is labeled "Source: AI" or "Source: On-device".
+4. Settings and history stay in the browser. There are no accounts, no analytics, and no server storage, and camera frames never leave the device.
+
+I built Dit spec first with Kiro: five specs with EARS acceptance criteria, steering files, hooks that run tests and accessibility, privacy, and secret checks on save, and a custom agent limited to safe shell commands. Every correctness property in the designs has its own fast-check test with at least 200 runs. Switch, tablet, and webcam checks with real hardware have not been run yet.
+
+### Links
+
+- [Live site](https://dit.ctey.dev)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="dit"
+/>

@@ -1,0 +1,49 @@
+---
+title: Sea Trial — Project Notes
+description: "An agent that tests each claim on a startup's site in its own boat.dev sandbox, records the screen as proof, and writes a diligence memo."
+icon: Sailboat
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+You'd never buy a boat without a sea trial, so why fund a startup on its pitch deck? Sea Trial takes a startup's URL and tests what its site claims.
+
+It reads the claims a visitor can check without an account using context.dev. Each claim gets its own boat.dev sandbox, where an agent uses the real product in Chrome while the screen records. Each claim comes back verified, partial, failed or untestable, with the recording as proof. NY Token Exchange then writes a diligence memo on its confidential route and returns a signed inference receipt.
+
+One line of the README was committed from inside a boat.dev sandbox. Another was pushed from a real boat, on the Koh Pich to Chroy Changvar ferry in Phnom Penh.
+
+### Features
+
+- Reads a site's brand and its checkable claims with context.dev
+- One boat.dev sandbox per claim, with a desktop, Chrome and a screen recording
+- Four verdicts per claim, each backed by an MP4
+- Runs claims in parallel up to a set limit
+- A diligence memo with a signed inference receipt
+- A live wall of embedded sandbox desktops while trialing, then recordings and verdicts
+- Sandboxes are stopped, not deleted, so they keep their disk for the next trial
+
+### Tech Stack
+
+- TypeScript
+- Next.js, React
+- boat.dev SDK
+- context.dev
+- NY Token Exchange
+
+### How It Works
+
+| Step | Code |
+| --- | --- |
+| Read the brand and the claims | `src/lib/context.ts` |
+| One sandbox per claim, `boat prompt`, `verdict.json`, MP4 | `src/lib/boat.ts` |
+| Run claims a few at a time, then write the memo | `src/lib/trial.ts` |
+| Memo with an inference receipt | `src/lib/memo.ts` |
+| Live wall of desktops and verdicts | `src/components/TrialView.tsx` |
+
+Trials and recordings are kept in `data/`. Two scripts help while building: one times a single claim on a single sandbox, and one prints the claims context.dev finds on a site.
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="sea-trial"
+/>

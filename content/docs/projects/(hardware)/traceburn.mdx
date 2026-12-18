@@ -1,0 +1,44 @@
+---
+title: TraceBurn — Project Notes
+description: "An AI answer rendered as a clickable RP2040 circuit board, compiled from OpenUI Lang and exportable to KiCad 8, Gerbers, and a JLCPCB order."
+icon: CircuitBoard
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+TraceBurn answers a prompt with a printed circuit board instead of a chat bubble. It streams OpenUI Lang 1.0, maps each UI component to a real part, places the parts around an RP2040, routes copper between them, and lets you click the board like hardware. The same board exports as a manufacturing bundle. I built it for the OpenUI Burn The Chat Buildathon, Wildcard track.
+
+### Features
+
+- Each OpenUI component compiles to a physical footprint with a real LCSC part number: text becomes an SSD1306 OLED, a button becomes an Omron tactile switch, a slider becomes a potentiometer, a table becomes a 20×4 character LCD
+- Clickable parts: buttons pulse voltage along their traces and play a click, potentiometers turn, DIP switches flip state
+- A 2-layer auto-router with vias between the front and back copper
+- A design rule check for clearance, courtyards, board edges, and drills
+- Four soldermask finishes, toggleable Gerber layers, and an X-ray copper view
+- A `.zip` export with a KiCad 8 board file, RS-274X Gerbers, an Excellon drill file, and a JLCPCB BOM and pick-and-place file
+- Four built-in presets and a local board generator, so it runs with no API key; bring your own OpenAI-compatible or Anthropic key to stream live boards
+
+### Tech Stack
+
+- React 19, TypeScript, Vite
+- `@openuidev/lang-core` for parsing and evaluating OpenUI Lang
+- HTML5 Canvas for the board renderer, Web Audio for switch sounds
+- JSZip, Tailwind CSS v4, Bun
+
+### How It Works
+
+1. A prompt, preset, or LLM stream produces OpenUI Lang. `lang-core` parses it into an element tree and evaluates its reactive `$state`.
+2. The layout step places footprints in millimeters around the RP2040 core with no overlaps and assigns reference designators.
+3. The router draws Manhattan and 45° traces on two layers and drops vias where a net changes sides.
+4. The canvas renderer draws the board and runs the interactions. Clicking a switch runs the OpenUI action it came from, such as `@Set` or `@Reset`.
+5. The exporters write the same board as KiCad S-expressions, Gerbers, a drill file, and JLCPCB CSVs, then zip them.
+
+### Links
+
+- [Live site](https://traceburn-openui.vercel.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="traceburn"
+/>

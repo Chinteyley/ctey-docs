@@ -1,0 +1,54 @@
+---
+title: Think Fast — Project Notes
+description: "An OpenClaw plugin that races Kimi K3.1 Pro on real chess puzzles under the same clock, once at Cerebras speed and once at GPU speed."
+icon: Timer
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Think Fast is an OpenClaw plugin that gives the same model, Kimi K3.1 Pro, the same 20 seconds on real chess puzzles: once at Cerebras speed and once at GPU speed. A reasoning model's answer depends on how much it can think before time runs out. At a fixed deadline, faster inference means more of the thinking fits.
+
+I built it for the Cerebras × Kimi K3.1 Pro × OpenClaw weekend hackathon, November 21 to 22, 2026. On 15 Lichess mate-in-2 puzzles, Kimi on Cerebras solved 9. Replaying the same tokens at the fastest GPU speed I measured, only 4 fit the clock. Raced live against Fireworks' GPUs, it was 9 to 0.
+
+![Race page replaying puzzle XTKWJ, where the GPU lane runs out of time](https://raw.githubusercontent.com/Chinteyley/think-fast/main/docs/race.png)
+
+### Features
+
+- A `think_fast` tool the OpenClaw agent calls with "Think fast: race 5 puzzles"
+- A live race page on the OpenClaw Gateway at `/think-fast` with the board, both lanes and both clocks
+- The GPU lane replays Kimi's exact Cerebras tokens at a measured GPU rate, so speed is the only difference
+- `bun run live` races Cerebras and Fireworks at the same time with the same prompt
+- Graded by the rules of chess with chess.js: any move that forces mate in two counts
+- Only a committed `MOVE:` line scores
+- Every race is saved and replays on the page at its real token timings, with no API key
+
+### Tech Stack
+
+- TypeScript
+- OpenClaw plugin API
+- Kimi K3.1 Pro on Cerebras
+- chess.js
+- Vitest
+
+### How It Works
+
+1. For each puzzle, the tool makes one streaming call to Kimi K3.1 Pro on Cerebras with reasoning effort high, cut off 20 seconds after the first token.
+2. The Cerebras lane counts as answered if its `MOVE:` line arrives inside 20 seconds.
+3. The GPU lane plays the same tokens at 156 tokens a second, the fastest GPU host I measured for this model, and counts only if they fit in 20 seconds.
+4. chess.js checks that the move forces mate in two.
+
+Clocks start at the first token on both lanes, so queueing and time to first token don't count for either side. On Cerebras, Kimi ran at a median 276 tokens a second over the puzzles it answered, 1.8 times the GPU host. Under the same clock that became 2.25 times as many puzzles solved.
+
+### What I Learned
+
+How I count the clock changes the result. On the hackathon's shared Cerebras trial key, the first token took a median 60 seconds, against 1.7 seconds on Fireworks. Counted from the moment each request was sent, the live race would have been 1 to 0. What Think Fast measures is how much thinking fits in 20 seconds once the model is running. Reasoning is also sampled, so the same puzzle can land on either side of the clock from one run to the next.
+
+### Links
+
+- [Run data](https://github.com/Chinteyley/think-fast/tree/main/runs)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="think-fast"
+/>

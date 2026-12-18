@@ -1,0 +1,42 @@
+---
+title: SeekerPulse — Project Notes
+description: "A native Android companion for the Solana Seeker phone: token safety scanner, price alerts, Mobile Wallet Adapter, and tap-to-pay QR codes."
+icon: Smartphone
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+SeekerPulse is a native Android app for the Solana Seeker phone. It scans tokens for risk, watches prices, connects to your wallet, and makes Solana Pay QR codes for in-person payments. It started from Solana Mobile's official `kotlin-compose-minimal` template. A small Next.js proxy on Vercel holds the CoinGecko key, so the APK ships with no API keys in it.
+
+### Features
+
+- Scanner: paste a mint, tap a popular or trending token, or scan a QR code to see a trust score, mint and freeze authority, honeypot flags, holder concentration, liquidity, and a `SAFE`, `CAUTION`, or `HIGH_RISK` verdict
+- Haptic feedback that matches the risk level
+- Alerts: price-above, price-below, and liquidity-below rules that fire real Android notifications
+- Wallet: connect through Seeker Connect and Mobile Wallet Adapter, sign a message, send a 0.001 SOL devnet transaction, and see holdings and PnL
+- Pay & RWA: fiat-to-token quotes in six currencies as a Solana Pay QR code, plus a ticker for tokenized stocks and gold
+
+### Tech Stack
+
+- Kotlin, Jetpack Compose, Material 3
+- Solana Mobile Seeker Connect (`seeker-connect` 0.2.0)
+- ZXing for QR codes
+- Next.js App Router proxy on Vercel for the CoinGecko API
+
+### How It Works
+
+1. The app calls the proxy over HTTPS. A pill in the top bar switches between a local proxy on the emulator and the deployed one.
+2. The proxy combines several CoinGecko and GeckoTerminal calls into one mobile-friendly response for each screen, with short caching.
+3. Wallet actions go through Seeker Connect: connect, restore, sign messages, sign and send transactions, and disconnect. The devnet transfer is built in plain Kotlin.
+4. Payment QR codes use the standard `solana:` Solana Pay URL.
+
+### Links
+
+- [Download APK](https://github.com/Chinteyley/seekerpulse/releases/download/v1.0.0/SeekerPulse-v1.0.0-release.apk)
+- [API proxy](https://seekerpulse-api.vercel.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="seekerpulse"
+/>

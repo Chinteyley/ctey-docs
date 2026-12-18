@@ -1,0 +1,42 @@
+---
+title: GeckoGuard — Project Notes
+description: "A Solana due-diligence agent and MCP server: token safety scores, swap price guards, a new-pool scout, and treasury policy checks, each number cited to live data."
+icon: ShieldCheck
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+GeckoGuard is an agent console and an MCP server for checking Solana tokens and trades before money moves. Every number it reports comes from live CoinGecko onchain data or Solana mainnet RPC, and each one links to the raw JSON it came from. I built it for the AI Agents track of Long Tail, the CoinGecko API and Superteam hackathon on Solana.
+
+### Features
+
+- Due-diligence agent: a six-step check that returns a 0 to 100 safety score, an `ALLOW`, `CAUTION`, or `BLOCK` verdict, and citations `[c1]` to `[c6]` you can open
+- Swap Price-Guard: compares a live Jupiter quote against CoinGecko's onchain price and pool depth, and returns `APPROVE_SWAP`, `WARN_SLIPPAGE`, or `BLOCK_TRADE` for trading bots
+- New-Pool Scout: pulls new Solana pools, sorts each into passed, watch, or rejected by tunable thresholds, refreshes every 30 seconds, and exports briefs as Markdown, Telegram, or JSON
+- Treasury policy agent: audits a wallet's balances and PnL against concentration and stablecoin runway rules and drafts a Squads v4 rebalance plan
+- An MCP playground in the browser for all four tools
+- Works with no LLM key; an optional OpenAI key writes a longer narrative
+
+### Tech Stack
+
+- Next.js 15 (App Router), React 19, TypeScript
+- `@modelcontextprotocol/sdk` and Zod for the stdio MCP server
+- CoinGecko onchain API, Solana JSON-RPC, Jupiter swap quotes
+- Tailwind CSS v4, Bun
+
+### How It Works
+
+1. The due-diligence agent reads token security and metadata, top holders, the 7 day holder chart, pools, recent trades, and hourly candles from CoinGecko, and stores each response as a citation.
+2. It also reads the mint account straight from Solana mainnet with `getAccountInfo` and cross-checks mint authority, freeze authority, supply, and decimals against CoinGecko.
+3. The price guard measures the gap between the Jupiter quote and the reference price in basis points. When a new pool has no Jupiter route yet, it falls back to constant-product math on the pool reserves.
+4. The standalone MCP server in `mcp-server/` exposes `geckoguard_due_diligence`, `geckoguard_price_guard`, `geckoguard_scout_pools`, and `geckoguard_audit_wallet`, so Claude Code or Cursor can call the same checks.
+
+### Links
+
+- [Live site](https://geckoguard.vercel.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="geckoguard"
+/>

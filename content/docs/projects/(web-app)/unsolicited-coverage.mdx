@@ -1,0 +1,43 @@
+---
+title: Unsolicited Coverage — Project Notes
+description: "Email a video link and get back a deadpan Hollywood coverage report, with logline, comps, chapters, key moments, and a verdict stamp."
+icon: Clapperboard
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Unsolicited Coverage is a coverage desk that lives in your inbox. You email a video URL to an inbound address. A tired studio reader, the automated kind, watches it once and replies in the same thread with coverage: a logline, a genre guess, three comps, a chapter reel, key moments, and a CONSIDER, PASS, or RECOMMEND stamp. There is no dashboard. The inbox is the product. I built it for the Mux × Resend hackathon, where the brief was "Best reply wins."
+
+### Features
+
+- Send a direct `.mp4`, `.mov`, or `.webm` link, a Mux, Vimeo, or YouTube link, or a video attachment
+- Mux Robots summarize the video, generate chapters, and find key moments
+- A reply in the voice of an exhausted reader who is unreasonably confident
+- A genre guess from keyword rules, with three film comps for each genre
+- A verdict stamp based on key moment scores and chapter count
+
+### Tech Stack
+
+- Next.js 16, React 19, TypeScript
+- Resend for inbound and outbound email
+- Mux Video and Mux Robots
+- Upstash Redis or Vercel KV
+
+### How It Works
+
+1. Resend's `email.received` webhook hits `/api/webhooks/resend`. The webhook only carries metadata, so the handler fetches the full message and takes the first video URL or attachment link.
+2. The handler creates a Mux asset from that URL and stores the sender and subject in the asset's passthrough field and in Redis.
+3. Robots need a ready text track, so the app waits for Mux's generated captions. When the caption track is ready, it starts three Robots jobs. Duplicate track events are ignored.
+4. `/api/webhooks/mux` collects the finished jobs. When all three are done, Resend sends the coverage as `RE:` the original subject.
+
+Both webhooks verify their signatures, and pending jobs live in Redis so separate serverless calls can wait for all three results.
+
+### Links
+
+- [Live site](https://unsolicited-coverage.ctey.dev)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="unsolicited-coverage"
+/>

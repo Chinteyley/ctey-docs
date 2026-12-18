@@ -1,0 +1,42 @@
+---
+title: First Cut — Project Notes
+description: "A one-screen page that turns a fuzzy side-project idea into tonight's cut: a kernel, who it's for, the core loop, and a Now / Later / Cut list with reasons."
+icon: Scissors
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+First Cut is the page you open before a coding agent starts building too much. You paste a fuzzy side-project idea and answer three short questions. You get one card: the kernel, who it's for, the core loop, and a Now / Later / Cut list. Every Cut line has a reason, so you feel the cost of scope creep before any code.
+
+The card is a fixed transform of what you type. No account, no API key and no model call, and the page says so. I built it for the Build With AI: Basics hackathon on Devpost and planned it with the Devpost Learn skills.
+
+![The First Cut card with Now, Later and Cut columns](https://raw.githubusercontent.com/Chinteyley/first-cut/main/docs/screenshots/card.png)
+
+### Features
+
+- One screen: the idea, three questions, one card
+- Questions for who it's for, what "working tonight" looks like, and what you're tempted to add
+- A suggested project name you can edit
+- A Cut column built from your own temptations, each with a reason
+- Copy as Markdown, with a selectable text box when the clipboard is blocked
+- Start over without a page refresh
+- A local draft so a refresh doesn't wipe the form
+
+### Tech Stack
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+
+### How It Works
+
+The card comes from fixed rules over your own words, with no server. `npm run check` locks those card rules, and `npm run build` writes a static site to `dist/`.
+
+The scope doc cuts its own list too. Auth, a backend, an LLM, collaboration and a history of past cuts are all out, each with a reason. An LLM rewrite is cut from v1 because a model call would hide whether the rules are honest, and it would need a key. The planning notes (scope, PRD, spec, checklist and app map) are in `devpost/`.
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="first-cut"
+/>

@@ -1,0 +1,48 @@
+---
+title: Search API Hillclimb — Project Notes
+description: "A hill-climb benchmark of 10 web search APIs on hard coding questions, scored only on answers the search results actually back up."
+icon: Mountain
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+I needed one web search API to use as the default for my coding agents, so I tested 10 of them by hill climbing. Every provider got the same questions, the weakest dropped out each round, and the next round was harder. The last round matters most to me: 36 hard coding questions of the kind I look up mid-task.
+
+The run was on November 8, 2026, on each provider's free tier. Exa was the only provider with a perfect score, 182 of 182, and it was also among the fastest at 1.2 seconds median per search. The top five finished within 3 answers of each other, so speed and price separated them more than accuracy did.
+
+### Features
+
+- 10 providers: Exa, Parallel, Tavily, Context.dev, You.com, Valyu, Linkup, Firecrawl, TinyFish and Jina
+- Five rounds, from a 24-question qualifier to a 36-question coding round run on all 12 configs
+- Grounded scoring: a reader model answers only from the results, and a grader passes an answer only when it is correct and the cited results state it
+- Two modes: `single` (one search, the question as written) and `agent` (the model writes up to 4 queries)
+- Every snippet capped at 1,200 characters, so every provider fills the same context budget
+- Gold answers for versions and release dates taken from npm, GitHub releases and official sites on the day of the test
+- Every graded answer and the grader's reason saved in `results/`
+
+### Tech Stack
+
+- TypeScript
+- Bun, with no other dependencies
+- Any Messages-API-compatible model endpoint for the reader and grader
+
+### How It Works
+
+`providers.ts` has one adapter per provider and `tasks.ts` has every question with its gold answer. `bench.ts` runs a round for a list of providers, and `summarize.ts` rebuilds the summary.
+
+The coding round covered Next.js 16, React 19, the React Native New Architecture, Expo and EAS, Bun, TypeScript, Postgres 18, Drizzle, Zod 4, Tailwind 4, TanStack Query, Zustand and more, plus four checks of the latest npm version.
+
+My pick: Exa as the default, with Parallel as the cheaper option at nearly the same accuracy. Tavily was as accurate on general questions but slower and the most expensive, and it returned stale package versions twice.
+
+### What I Learned
+
+- Free-tier rate limits can look like wrong answers. An early round scored 429s as failures until I added retries and per-provider concurrency limits.
+- Gold answers can be wrong too. I fixed three of mine during the run. None of the fixes changed the ranking.
+- With one run per config on most rounds, a gap of 1 or 2 answers is noise.
+- A reader model that skips the search and answers from memory says nothing about the provider, so I threw those runs out.
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="search-api-hillclimb"
+/>

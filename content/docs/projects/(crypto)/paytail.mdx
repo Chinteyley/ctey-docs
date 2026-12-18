@@ -1,0 +1,41 @@
+---
+title: PayTail — Project Notes
+description: "Pay anyone in local currency with any Solana token, check a token's safety in plain English, and read a weekly wallet digest, on live CoinGecko data."
+icon: Wallet
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+PayTail is a Solana payments app for people who do not want to learn crypto jargon. You type an amount in your own currency, pay with any Solana token, and get plain answers about whether a token is safe and how your wallet did this week. I built it for the Consumer Apps track of Long Tail, the CoinGecko API and Superteam hackathon on Solana.
+
+### Features
+
+- Pay: enter an amount in one of 12 local currencies, pay with a preset token or any Solana mint address, and share it as a Solana Pay QR code, a `/pay` link, or a Solana Blink
+- A liquidity check before you pay, so you know if the token can actually settle
+- Check: four plain questions about a token and one verdict, Looks Healthy, Be Careful, or High Risk, plus a 7 day holder trend
+- Digest: a three-sentence summary of your wallet's holdings and PnL in your chosen currency, with tokenized stocks, gold, and stablecoins labeled
+- Wallet checkout through Phantom, Solflare, or Backpack on Mainnet or Devnet
+
+### Tech Stack
+
+- Next.js 15, React 19, TypeScript
+- `@solana/web3.js` and `@solana/spl-token`
+- CoinGecko API and GeckoTerminal onchain data
+- `qrcode`, Tailwind CSS v4, Bun
+
+### How It Works
+
+1. CoinGecko calls run on the server with short in-memory caching. They price the fiat amount, price the chosen token, and read pool depth.
+2. The safety check reads mint and freeze authority, top-10 holder concentration, the GeckoTerminal score, and the 7 day holder chart.
+3. `POST /api/actions/pay` prices the request live and builds an unsigned transaction: a SOL transfer, or for SPL tokens an idempotent associated token account plus a checked transfer, with an optional memo.
+4. The same route backs the Blink and the in-browser checkout, which submits the transaction and links the receipt on Solscan.
+
+### Links
+
+- [Live site](https://paytail.vercel.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="paytail"
+/>

@@ -9,13 +9,13 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Chintey Ley - Software Developer",
+    absolute: "Chintey - Software Developer",
   },
   description:
-    "Project docs for Chintey Ley. TypeScript, Next.js, React, and macOS write-ups, with live links for Neko, Pocket No, and Jomnouy.",
+    "Project docs for Chintey. TypeScript, Next.js, React, and macOS write-ups, with live links for Neko, Pocket No, and Jomnouy.",
   openGraph: {
     url: `${SITE_URL}/`,
-    siteName: "Chintey Ley",
+    siteName: "Chintey",
     images: "/og/image.png",
   },
   twitter: {

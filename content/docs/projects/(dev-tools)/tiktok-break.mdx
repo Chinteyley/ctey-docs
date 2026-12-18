@@ -1,0 +1,46 @@
+---
+title: tiktok-break — Project Notes
+description: "A Claude Code mod that plays your TikTok For You feed in a pane beside the transcript while Claude works."
+icon: Tv
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+tiktok-break is a Claude Code plugin that plays TikTok in a pane next to the transcript while Claude works. Type `/tiktok` and your For You feed starts playing. Run it again to close it. It is unofficial and not affiliated with TikTok or Anthropic.
+
+![The TikTok pane docked beside a Claude Code session](https://raw.githubusercontent.com/Chinteyley/tiktok-break/main/assets/screenshot.png)
+
+### Features
+
+- `/tiktok` toggles the pane, and `/tiktok login` opens a real browser window to log in
+- Docks at the side, full height, in Claude Code's fullscreen layout on terminals at least 110 columns wide; otherwise it sits above the prompt
+- Docked, each video shows its creator, likes, comments, saves and shares
+- Keyboard controls for previous, next, pause, mute, like and repost
+- Videos move on to the next one when they finish
+- Likes and reposts are real actions on your account
+
+### Tech Stack
+
+- TypeScript
+- Bun
+- Claude Code function-hook mods
+- Headless Chrome over the DevTools protocol
+- Kitty graphics protocol (built and tested in Ghostty)
+
+### How It Works
+
+`viewer/viewer.ts` runs a headless Chrome on its own profile, opens the For You feed, and screencasts it over the DevTools protocol. Each frame is written to one PNG file. The mod in `hooks/register.tsx` repaints the pane from that file through the terminal's graphics protocol.
+
+The controls go the other way over a Unix socket: the viewer presses TikTok's own keyboard shortcuts in the page. Sound comes from that Chrome.
+
+TikTok drops likes from a browser that reports itself as automated, so the viewer's Chrome starts with the automation flag off. That gets around TikTok's automation check, and TikTok could restrict an account for it. Frames are about half a megabyte each and are written about 30 times a second while the pane plays.
+
+### Links
+
+- Install with `claude plugin marketplace add Chinteyley/tiktok-break`, then `claude plugin install tiktok-break@tiktok-break`
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="tiktok-break"
+/>
