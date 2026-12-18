@@ -19,10 +19,10 @@ export function WebsiteJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${SITE_URL}#website`,
-    name: 'Chintey Ley project docs',
+    name: 'Chintey project docs',
     url: SITE_URL,
     description:
-      'Project documentation for Chintey Ley, covering TypeScript, Next.js, React, and macOS work.',
+      'Project documentation for Chintey, covering TypeScript, Next.js, React, and macOS work.',
     sameAs: [
       BRAND_HOME_URL,
       'https://github.com/chinteyley',
@@ -38,7 +38,7 @@ export function PersonJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': `${SITE_URL}#chinteyley`,
-    name: 'Chintey Ley',
+    name: 'Chintey',
     url: BRAND_HOME_URL,
     sameAs: [
       BRAND_HOME_URL,

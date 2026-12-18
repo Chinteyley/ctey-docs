@@ -1,0 +1,52 @@
+---
+title: AFTERIMAGE — Project Notes
+description: "A cabin camera broker on QNX 8.0 that revokes one app's access to shared camera memory at the kernel level, while trusted apps keep reading."
+icon: Aperture
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+AFTERIMAGE asks one question: you revoked an app's camera access, so did it actually stop seeing you? Cars share one cabin camera between a driver monitoring system, AI assistants, and third-party apps, and they share frames through zero-copy shared memory. On POSIX shared memory, revocation is an honor system. An app that already mapped the buffer can keep reading, stash a file descriptor, or `fork()` a child to keep access.
+
+I built AFTERIMAGE on QNX 8.0 so revocation is enforced by the microkernel. It was my entry for the QNX Global Hackathon in the Automotive & Mobility category, with a codelab for the tutorial bonus prize.
+
+### Features
+
+- Three QNX processes share one anonymous camera buffer: a trusted driver monitor, a cabin AI with a timed grant, and a rogue app that ignores revoke requests
+- `shm_revoke(fd, pid)` unmaps one process's pages, so the rogue app dies with `SIGSEGV` on its next read
+- Timed consent: a kernel timer pulse revokes the cabin AI when its 12 second grant runs out
+- A resource manager at `/dev/afterimage` that prints live audit state as JSON
+- A six-proof test suite, `afterimage_verify`, that checks every invariant on a real QNX 8.0 target
+- A browser cockpit that talks to the target over TCP, plus an offline replay of a recorded run for people without QNX
+
+### Tech Stack
+
+- C on QNX SDP 8.0, cross-compiled with `qcc`
+- QEMU (aarch64le and x86_64 targets)
+- React, TypeScript, Vite, and Tailwind CSS for the cockpit
+- Bun for the host bridge
+
+### How It Works
+
+1. The broker allocates the frame buffer with `shm_open(SHM_ANON)`, then marks it revocable and seals its layout with `shm_ctl` before any app gets a handle.
+2. Apps ask the broker for access over QNX message passing. The kernel reports the caller's PID, so the broker knows who is asking.
+3. The broker mints a handle with `shm_create_handle` that is bound to that PID, read-only, single-use, and cannot be turned into a file descriptor.
+4. Consumers map the buffer with `mmap_handle_pid`, and `MAP_NOINHERIT` stops a forked child from inheriting the mapping.
+5. On revoke, `shm_revoke(fd, pid)` strips that one process's page tables. The trusted driver monitor keeps reading with no dropped frames.
+
+The verify suite covers zero-copy sharing, stolen handle rejection, single-use handles, blocked descriptor caching, the anti-fork rule, and selective revoke. On a QEMU aarch64le target it passed 6 of 6, and one recorded `shm_revoke()` took 1.9 µs.
+
+### What I Learned
+
+No operating system can pull back pixels an app already copied into its own heap. What QNX can guarantee is narrower and still useful: after revocation, no future frame can be read through that mapping, even if the app ignores the revoke message, reuses its handle, steals another PID's handle, or forks.
+
+### Links
+
+- [Codelab](https://chinteyley.github.io/afterimage/codelab/)
+- [Demo video](https://youtu.be/wcmkz3YvlCU)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="afterimage"
+/>

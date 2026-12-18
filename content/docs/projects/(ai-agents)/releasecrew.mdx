@@ -1,0 +1,53 @@
+---
+title: ReleaseCrew — Project Notes
+description: "An agent crew that turns a GitHub release into a verified changelog, an X thread, and a short trailer, rejecting any feature it can't trace to the code."
+icon: Rocket
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+ReleaseCrew takes a GitHub repo and a release tag, and a small crew of agents ships the launch story: a verified changelog, an X thread and a short trailer. Invented features get rejected, and failed runs resume where they stopped.
+
+I built it during neatHack 2026, October 10 to 12. The example kit in the repo covers Hono `v4.13.11...v4.13.12`, written by `claude-haiku` through the neatHack LiteLLM proxy and traced in neatlogs.
+
+![neatlogs session list for ReleaseCrew runs](https://raw.githubusercontent.com/Chinteyley/releasecrew/main/evidence/neatlogs/screenshots/session-list-summary.png)
+
+### Features
+
+- Six roles: Coordinator, Planner, Researcher, Writer, Verifier and Media
+- The Verifier grounds every bullet in a commit SHA, PR number, file or the official notes, and sends unsupported claims back to the Writer
+- Durable state after every step, with `--resume` to continue after a crash
+- A release kit with `notes.md`, `thread.txt`, `trailer.mp4` and `evidence.json`
+- `--demo-failures` forces three recoveries: a GitHub 429, a hallucinated feature, and a failed video encode
+- Every agent step, tool call, guardrail and retry traced in neatlogs, or to local JSONL without a key
+- Works without any keys: the Researcher uses the public GitHub API and the Writer has a heuristic fallback
+
+### Tech Stack
+
+- TypeScript
+- Vercel AI SDK
+- neatlogs
+- ffmpeg
+
+### How It Works
+
+1. The Planner breaks "ship this tag" into research, write, verify, media and assemble.
+2. The Researcher reads the release, the compare view, commits and merged PRs.
+3. The Writer drafts the notes and thread from that change list only.
+4. The Verifier checks every claim against the evidence and rejects anything it can't ground.
+5. Media writes a storyboard, renders slides, and encodes the trailer with ffmpeg, falling back to a simpler encode if the first one fails.
+
+On the Hono run, the clean pass used 17 spans and 4,430 tokens in 17.6 seconds. The run with forced failures used 23 spans, 7,989 tokens and two Writer attempts, because the Verifier caught an invented feature.
+
+The hackathon also asked for two partner tools outside the runtime. I used Entire's graph while building, for example to check the impact of changing `verifyDraft`. I used cfo.ai to model a business plan, kept in `docs/business-plan.md`.
+
+### Links
+
+- [Demo video (2:32)](https://x.com/kimteyley/status/2109645411485130785)
+- [Example kit](https://github.com/Chinteyley/releasecrew/tree/main/examples/hono-v4.13.12)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="releasecrew"
+/>

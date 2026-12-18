@@ -1,0 +1,36 @@
+---
+title: yeet — Project Notes
+description: "A one-button web game where the last click owns the page: your name sits on the throne until someone else yeets."
+icon: Crown
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+yeet is a tiny public game. There is one throne and one name on it. Anyone can claim it, and the last click owns the page until someone else takes it. No accounts and no money.
+
+### Features
+
+- Claim the throne with any name, or get a random spare name like "a raccoon" or "the intern" if you leave it blank
+- Shows who holds the throne now and the longest reign so far
+- Names are cleaned on the server: lowercase, links stripped, 24 characters max
+- Open to everyone by default, with an optional claim token for private setups
+
+### Tech Stack
+
+- Next.js 16, React 19, TypeScript
+- Upstash Redis
+- shadcn/ui, Radix UI, Tailwind CSS v4
+
+### How It Works
+
+The page reads and claims the throne through `/api/throne`. In production the state lives in Upstash Redis. Locally it falls back to a file under `.data/`. Claims are guarded on the server: a request must come from an allowed origin, and each IP gets 20 claims per 60 seconds. If Redis credentials are missing on Vercel, the app fails closed. Claims return `503` instead of writing to a public store.
+
+### Links
+
+- [Live site](https://yeet.ctey.dev)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="yeet"
+/>

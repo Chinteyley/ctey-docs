@@ -1,0 +1,49 @@
+---
+title: Lumen Zero — Project Notes
+description: "A four-seat BAND dark factory of coding agents that built all four stages of the Starfield Exposure track with no human messages after each dispatch."
+icon: Factory
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Lumen Zero is my submission for the Starfield × BAND Dark Factory Hackathon, on the Exposure track. Four agent seats in BAND Desktop (Lead, Builder, Specialist and Verifier) took each stage's spec and built, reviewed, optimized and gated it themselves. After each stage's single dispatch message, no human message was sent.
+
+The service they built is Exposure: an HTTP service that tracks deployments, scans and the exposures they open, with a planner and a dashboard. It uses only the Python 3.12 standard library. Each stage built on the last, and stage 4 added bitemporal history, late scans, amendments, withdrawals and risk acceptances.
+
+### Features
+
+- Four seats, each in its own git worktree with strict file ownership and no shared branches
+- Lead distills the spec into a numbered requirement ledger and a decision log, and never writes product code
+- Lead and Verifier ran on Claude Code, Specialist on Codex from stage 2, and Builder on Codex in stages 2 and 4, so the checker often ran on a different model from the builders
+- Verifier writes a black-box acceptance suite from the ledger and spec before seeing any implementation code
+- Nothing merges to `main` without Verifier's `ACCEPT` on an exact commit SHA
+- A room-level lock so only one heavy Docker or harness run happens at a time on one workstation
+- Finished stage folders are copied forward and never edited again
+- Generic seat mandates in `mandates/` that another team can reuse on any spec
+
+### Tech Stack
+
+- Python 3.12 (standard library only)
+- Docker
+- BAND Desktop
+- Claude Code and Codex
+
+### How It Works
+
+1. Each stage runs in a fresh BAND room that starts with one dispatch message to Lead.
+2. Lead writes `LEDGER.md` and `DECISIONS.md` and hands work out with the exact spec text.
+3. Builder implements the core service, Specialist works on the dashboard and the planner behind an interface Lead defined, and Verifier builds the acceptance suite, all in parallel.
+4. Every handoff names the commit SHA, the commands run and their output.
+5. Lead merges only after Verifier accepts, then tags the stage.
+
+Across the four stages the rooms logged 8,454 messages, and the seats made 148 commits on `main`. Stage 4 passed 965 acceptance tests and 1,494 unit tests, and exposure loss fell 65.9% pooled on seeds 501 to 503 against the starting policy. Under 2 CPUs and 3 GB of memory, the slowest HTTP response was 98 ms against a 1,000 ms limit.
+
+### Links
+
+- [Factory blueprint](https://github.com/Chinteyley/lumen-zero-dark-factory/blob/main/FACTORY.md)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="lumen-zero-dark-factory"
+/>

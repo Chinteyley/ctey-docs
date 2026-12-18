@@ -1,0 +1,54 @@
+---
+title: Interleave — Project Notes
+description: "A concurrency debugger that pauses a live Archil Firecracker VM mid-request, forks it into parallel timelines, and finds the ordering where your code breaks."
+icon: GitFork
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Interleave is a concurrency debugger I built for the Archil Holiday Hackathon. The usual way to catch a race is to run a flaky test thousands of times and hope two requests overlap. Interleave runs the app up to a checkpoint instead, pauses the live Archil Firecracker microVM, and forks it into several running copies. Each fork releases the waiting operations in a different order until an invariant breaks.
+
+When a fork breaks, Interleave explains the root cause, applies an atomic fix, replays every failing schedule to show they all pass, and exports a standalone regression test.
+
+![Interleave catching a double-booking race across three forks](https://raw.githubusercontent.com/Chinteyley/interleave/main/docs/images/01-buggy-caught.png)
+
+### Features
+
+- Pauses a running VM with its CPU, RAM, open SQLite handle and pending Promises intact
+- Forks one paused checkpoint into three or more live VMs in parallel
+- Each fork keeps the same PID and the same in-memory nonce, which shows the forks inherit live memory instead of cold-booting
+- Three built-in scenarios: a ticket drop with one seat left, a vault double-spend, and a single-use promo code
+- Apply Atomic Fix & Replay, which reruns the exact failing schedules against fresh forks
+- A Race-Hunter agent that runs the whole hunt, diagnose, patch and verify loop
+- Every run, trace, SQLite snapshot and exported test is saved to an Archil Disk
+- A web UI and a CLI (`run`, `verify`, `agent`, `archive`, `cleanup`)
+- Works with only an Archil API key; an OpenAI key is optional and only adds written root-cause narratives
+
+### Tech Stack
+
+- TypeScript
+- Next.js 16 (App Router), React 19
+- Tailwind CSS v4
+- Bun with `bun:sqlite`
+- Archil `disk` SDK
+
+### How It Works
+
+1. A base Firecracker VM boots `oven/bun:1-slim` and starts the app.
+2. The app calls a `gate()` helper at each read and write. Outside Interleave it does nothing. Inside the sandbox it suspends the async path.
+3. `sandbox.pause()` freezes the VM mid-operation, and `sandbox.fork()` clones it into three VMs.
+4. Each fork steps the gates in a different order against its own SQLite database, then checks the invariant.
+5. The run, its traces and the exported test are written to the `interleave-archive` disk.
+
+On Archil in `aws-us-east-1`, a full run took about 10 to 13 seconds end to end. On the wallet scenario, ordinary unit tests pass 2 of 2 while Interleave shows $160 dispensed from a $100 vault.
+
+### Links
+
+- [Demo video (52s)](https://youtu.be/06kxg9y18ZM)
+- [Archil Holiday Hackathon](https://archil.com/holiday-hackathon)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="interleave"
+/>

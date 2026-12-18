@@ -1,0 +1,45 @@
+---
+title: Fineprint — Project Notes
+description: "A contract, lease, and job offer negotiator with no chat: a live OpenUI workspace for risk triage, redlines, scenarios, and a counter-offer email."
+icon: FileText
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+People paste leases and offer letters into a chatbot and get a long wall of text back. Fineprint replaces the chat with a workspace. The whole screen is an OpenUI Lang 1.0 program that changes shape for each step of a negotiation, and you work it by tapping and dragging instead of typing. I built it for the OpenUI Burn The Chat Buildathon, Application track.
+
+### Features
+
+- Three sample contracts in one tap: a New York apartment lease, a Series B engineer offer with equity, and a freelance agency MSA
+- Paste or drop any `.txt` or `.md` contract and a heuristic clause engine finds the costly terms
+- Triage and Risk Radar: a 0 to 100 risk score, an exposure strip, severity filters, and Push Back, Accept, or Rewrite on each clause
+- Redline Negotiator: a firmness dial that rewrites every counter-clause in a collaborative, balanced, or firm tone
+- Scenario Simulator: sliders that compare the contract as written against the redlined version
+- Counter-Offer Mailer: an editable email with every clause you pushed back on, plus a Markdown redline packet to download
+- A Burn the Chat toggle that shows the chatbot answer for the same contract, then burns it away
+- An inspector that shows the OpenUI Lang streaming in, with live state and parser errors
+
+### Tech Stack
+
+- Next.js 15, React 19, TypeScript
+- `@openuidev/react-lang` and `@openuidev/lang-core`
+- OpenAI SDK for optional live LLM mode
+- Zod, Tailwind CSS v4, Bun
+
+### How It Works
+
+1. The app posts to `/api/stream`, which returns OpenUI Lang over server-sent events.
+2. By default a local program generator and the clause analyzer write that OpenUI Lang, so no API key is needed. In bring-your-own-key mode an LLM writes it from a system prompt generated from the component library.
+3. The OpenUI renderer draws 19 custom components and reads document state through a tool provider with one query and one mutation.
+4. Custom actions handle the rest: toggling a clause stance, switching views, copying the email, and downloading the redline.
+5. `bun test` parses every preset, custom contract, and view and checks that there are zero parser errors.
+
+### Links
+
+- [Live site](https://fineprint-openui.vercel.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="fineprint"
+/>

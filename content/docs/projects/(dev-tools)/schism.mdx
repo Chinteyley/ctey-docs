@@ -1,0 +1,66 @@
+---
+title: SCHISM — Project Notes
+description: "A conformance auditor that hands a whole spec and a whole implementation to one long-context model call, then proves each violation with a JavaScript repro run on four engines."
+icon: Split
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+SCHISM checks an implementation against its specification. I give SubQ Savant 1.4, a model with a 4M-token context, the entire ECMA-262 spec and the entire QuickJS-NG C runtime in one cached request of about 1.84M tokens. No chunking and no RAG.
+
+The model points at a spec clause and a line of C, and writes a small JavaScript probe. SCHISM then runs that probe on four engines to decide whether it is a real bug. The model never grades its own findings.
+
+On unmodified `quickjs-ng` HEAD, 16 of 19 candidates were confirmed across the four engines. 14 of those 16 are not listed in quickjs-ng's own `test262_errors.txt`.
+
+![SCHISM dashboard with confirmed findings](https://raw.githubusercontent.com/Chinteyley/schism/main/assets/dashboard-wild.png)
+
+### Features
+
+- Packs the full spec (2,229 clauses) and the full runtime (88,864 lines across 20 `.c` and `.h` files) into one deterministic prefix with a pinned `prompt_cache_key`
+- Holds out `tests/`, `test262` and `test262_errors.txt`, so the model can't copy known failures
+- A finding counts only when engine262, Node V8 and Bun JSC agree with each other and QuickJS-NG does not
+- Oracle splits are logged as `ORACLE_DISAGREEMENT` and never counted
+- `bun run schism verify` replays every confirmed finding locally in about two seconds, with no API key
+- A web dashboard that re-runs any probe live on all four engines
+- A benchmark against BM25 RAG at 128K and 384K context, using 12 planted silent bugs
+- A 27-line `TargetAdapter` interface for pointing the same pipeline at other spec and implementation pairs
+
+### Tech Stack
+
+- TypeScript
+- Bun
+- React (dashboard)
+- SubQ Savant 1.4 through an OpenAI-compatible client
+- `@engine262/engine262`, Node V8 and Bun JSC as reference engines
+- Zod
+
+### How It Works
+
+1. `corpus.ts` strips the non-normative HTML from `spec.html`, keeps every clause and algorithm step, and numbers every line of the C runtime. Both go into one 1,839,275-token prefix.
+2. `savant.ts` streams sweeps over one subsystem at a time (typed arrays, RegExp, collections) against that cached prefix. The model returns only a clause id, a file, a line and a probe.
+3. `oracle.ts` checks that the clause and the line exist verbatim, then runs the probe on `qjs` built from a pinned commit, engine262, V8 and JSC.
+4. `report.ts` writes `AUDIT_REPORT.md` from the hashed run artifact in `data/latest-run.json`.
+
+Cached sweeps hit 100% of the prefix, which comes to about $0.03 per full-codebase sweep. Some of the confirmed findings: `%TypedArray%.prototype.set` corrupting data on a shared `ArrayBuffer`, `RegExp.escape` escaping UTF-16 code units instead of code points, and `Map.groupBy` passing `globalThis` as the callback's `this`.
+
+To test whether short context could do the same job, I planted 12 one-to-three-line bugs in `quickjs.c` and ran the same model and sweeps three ways:
+
+| Context | Bugs caught |
+| --- | --- |
+| BM25 RAG, 128K | 3 of 12 |
+| BM25 RAG, 384K | 7 of 12 |
+| Full prefix, about 1.84M | 11 of 12 |
+
+### What I Learned
+
+Retrieval can't find a step that is missing. You can't grep or embed for an omitted spec step or a swapped coercion order. Even with chapter-targeted queries, BM25 at 128K retrieved only 42% of the C chunks that held the planted bugs. Holding both complete artifacts in one window is what made the audit work.
+
+### Links
+
+- [Audit report](https://github.com/Chinteyley/schism/blob/main/AUDIT_REPORT.md)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="schism"
+/>

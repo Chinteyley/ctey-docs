@@ -1,0 +1,46 @@
+---
+title: Sticker Shock — Project Notes
+description: "A pricing migration factory that rehearses a SaaS price change across 1,000 accounts and catches invoice shocks and contract breaches before anyone gets billed."
+icon: Receipt
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Sticker Shock rehearses a SaaS pricing change before it ships. It reprices 1,000 synthetic accounts with integer-cent math, finds the customers who would wake up to a huge invoice, and blocks any change that breaks an enterprise price lock. I built it solo for Sleigh the Backlog, the Vercel × Factory × Orion hackathon.
+
+The demo opens on one line of a pricing page. Moving Starter from $29/mo flat to $29/seat/mo turns one 63-seat customer's bill into $1,827, a 6,200% jump.
+
+### Features
+
+- Three demo cases: flat to per-seat pricing, an 80% cut in included AI credits, and a global $49/seat reprice that hits enterprise contracts
+- Every invoice computed in integer cents, with a receipt you can open for any of the 1,000 accounts
+- A phased rollout simulator that caps quarterly increases and shows the shock calming down
+- A contract gate that stops the run when an MSA price-lock clause would be breached and waits for an owner decision
+- A migration pack you can download: `migration-plan.csv`, a phased rollout schedule, and customer notices
+
+### Tech Stack
+
+- Next.js 15, React 19, TypeScript
+- Factory Droids and skills (`@factory/droid-sdk`)
+- Vercel Board for agent task coordination
+- OpenUI (`@openuidev/react-lang`, `@openuidev/react-ui`)
+- Zustand, Zod, Tailwind CSS v4, Bun
+
+### How It Works
+
+1. A pricing rule is compiled into a typed rule: target plans, seat price, included credits, overage rate, and a contract policy.
+2. The pricing engine reprices every account and sorts each change into a risk tier, from none up to critical and contract breach.
+3. Three Factory Droids split the work. `pricing-analyst` and `migration-planner` do the analysis and the rollout plan. A separate read-only `invoice-auditor` recomputes all 1,000 invoices on its own and blocks on any active price lock.
+4. Each step runs as a task on Vercel Board: create, claim, reply, release, block with `needs-owner`, unblock, complete. A human owner has to approve before a locked contract is touched.
+5. OpenUI streams a review workspace built for the rule type, with a receipt wall, a shock spotlight, a credit histogram, the contract gate, and the audit timeline.
+
+### Links
+
+- [Live site](https://sticker-shock-eta.vercel.app)
+- [Demo video](https://www.youtube.com/watch?v=zMj0-cUT7Gw)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="sticker-shock"
+/>

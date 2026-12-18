@@ -1,0 +1,39 @@
+---
+title: BasisLab — Project Notes
+description: "A Solana LP position planner, a survivorship-free DEX backtester, and an RWA premium and perp basis desk, on live CoinGecko data."
+icon: FlaskConical
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+BasisLab is a set of tools for Solana traders and liquidity providers who want exact numbers and visible execution costs. It plans LP positions on real hourly candles, backtests strategies on pools that died as well as ones that lived, and tracks the premium on tokenized stocks and the basis on perps.
+
+### Features
+
+- LP Position Planner: compare pools across Raydium, Raydium CLMM, Orca Whirlpools, Meteora DLMM, and PumpSwap, then simulate a concentrated or full-range position candle by candle over 7 days
+- Planner output: time in range, impermanent loss against two HODL baselines, fee income and APR, net return, max drawdown, and charts
+- Backtester: EMA crossover, RSI mean reversion, and Donchian breakout rules, run on high-volume and newly launched or faded pools so results are not biased toward survivors
+- Every simulated fill pays a DEX fee, constant-product slippage, and a Solana priority fee, with gross and net equity curves and a trade ledger
+- RWA desk: Solana prices for tokenized stocks and gold compared against CoinGecko reference prices, with the largest trade that stays under 50 bps of slippage
+- Perp desk: funding and spot-perp basis for SOL, BTC, ETH, JUP, WIF, and BONK across venues, with `1000x` contracts normalized
+- Wallet links: inspect a Solana wallet and jump to Jupiter, Raydium, Orca, or Meteora with a suggested slippage
+
+### Tech Stack
+
+- Next.js 15, React 19, TypeScript
+- CoinGecko API, GeckoTerminal onchain data, and CoinGecko derivatives and RWA endpoints
+- Tailwind CSS v4, Bun
+
+### How It Works
+
+The LP and backtest math lives in `src/lib/quant.ts`. The LP planner uses Uniswap v3 style concentrated liquidity: it solves for virtual liquidity at entry, tracks inventory as price moves in and out of range, and credits fees by how much of each candle overlapped the range. Slippage per side is trade size over twice the pool reserve, capped at 50%. Funding APR is the 8 hour rate times 3 times 365. All CoinGecko calls run in route handlers on the server with short caching, so the key never reaches the browser.
+
+### Links
+
+- [Live site](https://basislab.vercel.app)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="basislab"
+/>

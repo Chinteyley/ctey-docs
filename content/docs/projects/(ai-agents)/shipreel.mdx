@@ -1,0 +1,56 @@
+---
+title: Shipreel — Project Notes
+description: "An agent that reads a GitHub repo and directs a narrated, scored 30 to 45 second launch trailer, with footage, voice and music on Livepeer and type by HyperFrames."
+icon: Clapperboard
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Shipreel is an agent that reads a GitHub repo and directs a narrated, scored, 30 to 45 second trailer for it. It plans the story, shoots the footage, reviews its own takes, records the voiceover, and cuts the final MP4.
+
+Generative video is good at light, texture and motion and bad at words. Ask a model for a title card and you get glyph soup. So Shipreel gives each medium the job it does well. The planner, keyframes, vision critic, image-to-video, voice and music all run on the Livepeer network. Every word on screen is real HTML typography composited with HyperFrames.
+
+I built it for the Livepeer Agent Hackathon, Track 01 (Livepeer Agent Builder).
+
+### Features
+
+- A director that plans the storyboard from the README and repo metadata, with no invented claims
+- Code scenes are dropped unless the command appears verbatim in the README
+- A cost estimate from live prices before anything renders, and a `--budget` gate
+- A vision critic that rejects keyframes with stray text or off-brief framing and re-shoots them with the critique
+- Voiceover per scene, so every cut is timed to its line
+- A music bed that ducks under the voice
+- Real logos only: the GitHub org avatar or a logo from the repo, never a generated one
+- `--draft`, `--stills` and `--dry-run` for cheaper iterations
+- An `.mcp.json` so a coding agent can direct re-shoots in conversation
+
+### Tech Stack
+
+- TypeScript
+- Bun
+- Livepeer (`gemini-text`, `flux-pro`, `nemotron-omni-vision`, `kling-v3-turbo-i2v`, `gemini-tts`, `sonilo-t2m`)
+- HyperFrames
+- ffmpeg
+
+### How It Works
+
+1. **Plan.** The director returns a storyboard: title, tagline, accent color, a style bible, a music brief, and one entry per scene.
+2. **Estimate.** Live prices produce a cost estimate, and over-budget runs stop here.
+3. **Shoot.** Scenes render in parallel. Each keyframe is graded by the vision model, failures are re-shot once, and the best take is kept.
+4. **Sound.** Voiceover lines and the score render alongside the picture.
+5. **Cut.** Shipreel writes a HyperFrames project with push-ins on the footage, kinetic type, word-timed captions and a ducked music lane.
+6. **Render and report.** Out come `trailer.mp4` and a `report.json` with every Livepeer call, cost, latency and critic verdict.
+
+The `livepeer/go-livepeer` trailer (6 scenes, 36.9 seconds) cost $4.35 over 31 Livepeer calls in about 5 minutes. Most of that is image-to-video. The demo video is itself a HyperFrames composition built from a real run, and the trailer inside it is Shipreel's trailer about Shipreel.
+
+### Links
+
+- [Demo video (2:21)](https://7y4flzpulgv4co6r.public.blob.vercel-storage.com/uploads/1790267906438-1y3snc-shipreel-demo-v3.mp4)
+- [Sample trailer: Shipreel, by Shipreel](https://github.com/Chinteyley/shipreel/releases/download/v0.1.0/trailer-shipreel.mp4)
+- [Sample trailer: livepeer/go-livepeer](https://github.com/Chinteyley/shipreel/releases/download/v0.1.0/trailer-go-livepeer.mp4)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="shipreel"
+/>

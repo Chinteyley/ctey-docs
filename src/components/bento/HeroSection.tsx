@@ -21,7 +21,7 @@ export function HeroSection() {
             Software Developer
           </p>
           <h1 className="max-w-[9ch] text-balance text-5xl font-black leading-[0.9] tracking-normal md:text-6xl lg:text-7xl">
-            Chintey Ley
+            Chintey
           </h1>
         </div>
 

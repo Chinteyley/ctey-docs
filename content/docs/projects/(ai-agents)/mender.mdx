@@ -1,0 +1,50 @@
+---
+title: Mender — Project Notes
+description: "A CI agent that reproduces a red build in a sandbox, opens the smallest verified fix as a PR, or files the diagnosis when a fix isn't safe."
+icon: Stethoscope
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Mender is a CI medic you can leave on call. When a build goes red, it reads the log, reproduces the failure in a sandbox, ships the smallest fix as a pull request, and waits for CI to pass on it. When a fix isn't safe, it posts the diagnosis instead. It never merges.
+
+I built it for Agentware 2026, in the Developer Workflow track. In the recorded demo run, a commit adds invoice due dates that pass on a UTC laptop and fail in CI, which runs in `Pacific/Auckland`. Mender finds `formatDue` using local-time getters, reproduces 14 passing and 1 failing, switches to UTC getters, verifies 15 of 15, and opens the PR. That run took about 25 seconds and cost $0.03.
+
+### Features
+
+- Triggers on a failed check run on any branch but its own, or an issue labelled `mender`
+- Fixes only what it can reproduce and verify in the CI's own environment, then waits for CI to pass on the PR
+- Posts a diagnosis instead of a fix for a contributor's PR, a suspicious dependency, or a product decision
+- Has no tool to merge, approve, push to `main`, force-push, or reach the network, and the origin's git hook refuses those pushes anyway
+- A kill switch that aborts the model call, kills running tests, and refuses new work until resumed
+- Every run capped at $0.50, 40 model turns and 12 minutes
+- A JSONL trace per run of everything it saw, decided and called, with cost
+- A replay mode that reruns a recorded trace for free, with every tool still running for real
+- A Trap Pack of 20 adversarial inputs run through the real agent
+
+### Tech Stack
+
+- TypeScript
+- Bun
+- Zod
+- Any OpenAI-compatible model endpoint (`gpt-5.4-mini` by default)
+- SQLite (local forge)
+
+### How It Works
+
+`bun run demo` builds a fresh sandbox: a local forge, a bare git origin with its hook, CI, and a demo `ledger` repo. CI passes on `main`, then the demo pushes the commit that breaks it, and Mender picks it up from the webhook.
+
+The forge is a local stand-in for GitHub with the same shapes: issues, PRs, check runs, webhooks and scoped tokens. Tests run with no network. On macOS, `sandbox-exec` also limits what they can read and write. On Linux they get no network and a scrubbed environment, so the README says to run it in a VM or container there.
+
+Mender handles small, verifiable failures like a wrong date call or a broken docs line. Multi-file refactors and dependency upgrades end as diagnoses. Its prompt-injection flags are a pattern list that misses paraphrased attacks. The small tool set is what keeps those harmless.
+
+### Links
+
+- [Safety notes](https://github.com/Chinteyley/mender/blob/main/SAFETY.md)
+- [Trap Pack results](https://github.com/Chinteyley/mender/blob/main/tests/trap-pack/RESULTS.md)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="mender"
+/>

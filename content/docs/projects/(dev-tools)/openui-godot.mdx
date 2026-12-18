@@ -1,0 +1,45 @@
+---
+title: openui-godot — Project Notes
+description: "An OpenUI Lang 1.0 parser, reactive runtime, and native Godot 4 Control renderer written in pure GDScript, passing all 59 official conformance tests."
+icon: Gamepad2
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+openui-godot brings OpenUI Lang 1.0 to Godot 4. An LLM streams OpenUI Lang, and the addon parses it chunk by chunk and renders it as native Godot Controls while the stream is still arriving. It is written in pure GDScript with no external dependencies, and it passes all 59 official OpenUI 1.0 conformance fixtures.
+
+I built it for the OpenUI Burn The Chat Buildathon, Renderer Track. The example scene is a starship bridge where the generated UI drives the game world.
+
+![Mid-stream rendering of a tactical panel in Godot 4](https://raw.githubusercontent.com/Chinteyley/openui-godot/main/docs/screenshots/01-streaming-tactical.png)
+
+### Features
+
+- Lexer and Pratt expression parser with full operator precedence, ternaries, member access, and `$state` references
+- Incremental streaming parser that auto-closes truncated strings and brackets and gives the same result as a batch parse
+- Validation against the library JSON Schema with all 10 OpenUI 1.0 error codes, plus form field rules
+- Reactive `$variable` store with two-way bindings, `Query()` and `Mutation()` tool calls, and all 14 built-in functions such as `@Filter`, `@Sort` and `@Sum`
+- Action plans (`@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl`) and custom actions
+- 28 native Godot Controls, plus `BarChart`, `LineChart`, `RadialGauge` and `Sparkline` drawn with `_draw()`
+- A non-blocking SSE client that streams straight from OpenUI Gateway, OpenAI or Nebius Token Factory into the renderer
+
+### Tech Stack
+
+- GDScript
+- Godot 4
+- OpenUI Lang 1.0
+
+### How It Works
+
+The core engine lives in `addons/openui/core/` and the renderer in `addons/openui/renderer/`. You copy `addons/openui/` into a project, enable the plugin, and add an `OpenUIRenderer` node. Each chunk from the model goes into `push_chunk()`, and the renderer updates the Control tree in place.
+
+The conformance suite runs headless with `godot --headless --path . --script res://tests/run_conformance.gd`. Without an API key, the example scene streams four built-in missions token by token.
+
+### Links
+
+- [OpenUI Burn The Chat Buildathon](https://www.burnthechat.com/)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="openui-godot"
+/>

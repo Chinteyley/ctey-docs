@@ -3,5 +3,5 @@
   "description": "Explore my projects",
   "root": false,
   "icon": "CodeXml",
-  "pages": ["index", "(web-app)", "(mobile-app)", "(mac-app)", "(ML-projects)"]
+  "pages": ["index", "(web-app)", "(mobile-app)", "(mac-app)", "(ai-agents)", "(dev-tools)", "(hardware)", "(crypto)", "(ML-projects)"]
 }

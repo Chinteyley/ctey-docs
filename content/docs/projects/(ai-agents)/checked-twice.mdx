@@ -1,0 +1,43 @@
+---
+title: Checked Twice — Project Notes
+description: "An OpenClaw gift agent on Kimi K3.1 Pro and Cerebras that lists five real gifts, each re-checked live on the store's own page."
+icon: Gift
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Checked Twice is an OpenClaw plugin and skill that finds five real Christmas gifts for anyone. Its tagline: Kimi makes the list, and the stores check it twice. It runs on Kimi K3.1 Pro on Cerebras.
+
+Ask a chatbot for gift ideas and some of the links are dead, the prices are old, and one product never existed. Checked Twice builds its list from stores' own catalogues. Then it opens every link again, and a gift reaches you only if the page still shows the same product, at the same price, in stock. It prints the store's own title, price and link, not the model's wording.
+
+I built it for the Cerebras × Kimi K3.1 Pro × OpenClaw weekend hackathon, November 21 to 22, 2026. It also completes the hackathon's Santa's Speedy Shopper task.
+
+### Features
+
+- `shop_search` queries 6 to 8 stores' public product search in parallel and returns live titles, prices, currency and stock
+- `check_twice` re-reads every candidate page in parallel, from Shopify product JSON or the page's own schema.org `Product`
+- A gift counts as verified only when the page is live, the name is the store's title, and an in-stock offer matches the listed price and currency
+- Clear reasons for every rejection: `price_changed`, `name_mismatch`, `currency_mismatch`, `sold_out`, `not_found` and more
+- Links open on the in-stock variant that matched
+- Every request goes through OpenClaw's SSRF guard, HTTPS only
+- No search API key, scraping service or product database
+
+### Tech Stack
+
+- TypeScript
+- OpenClaw plugin and skill
+- Kimi K3.1 Pro on Cerebras
+- TypeBox
+- Vitest
+
+### How It Works
+
+The `speedy-shopper` skill tells Kimi the loop. Ask who the gift is for, what they like and the budget. Run one wide search, pick seven candidates across three or more stores, check all seven at once, and list the first five that pass.
+
+It has to be fast because it's a conversation. On Cerebras, Kimi wrote a five-gift list of 300 tokens in a median 0.66 seconds from first token to last, against 3.61 seconds for the same prompt on a GPU host through OpenRouter. In the Speed Bounty run it averaged 530 tokens a second. A live run searched six stores in under a second and re-checked all six in under a second.
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="checked-twice"
+/>

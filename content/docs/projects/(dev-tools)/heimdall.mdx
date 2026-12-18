@@ -1,0 +1,52 @@
+---
+title: Heimdall — Project Notes
+description: "A Bifrost gateway plugin that checks every LLM answer against today, re-verifying time-sensitive claims live with Tavily and scoring their freshness."
+icon: Eye
+---
+import { GitHubRepoInfo } from '@/components/docs/GitHubRepoInfo';
+
+## Overview
+
+Heimdall is a freshness gate for the [Bifrost](https://github.com/maximhq/bifrost) LLM gateway. Models answer from their training data, so a confident answer can carry last year's price or a CEO who already left. Heimdall finds the claims in an answer that can go stale, checks each one live with Tavily, and returns a freshness score, the source, and the current value when it has changed.
+
+I built it for the Geek Room Global AI Hackathon in November 2026. It answers two problem statements at once: an open-source Bifrost plugin, and Tavily's stale-answer detector. Putting it in the gateway means every app behind Bifrost gets the check with one request header and no SDK change.
+
+![Heimdall console striking through a stale CEO and version](https://raw.githubusercontent.com/Chinteyley/heimdall/main/docs/shots/annotate.png)
+
+### Features
+
+- Five modes per request through the `x-heimdall` header: `off`, `report`, `annotate`, `correct` and `check`
+- `annotate` strikes stale values through inline and adds the current value with a numbered source
+- `correct` rewrites the answer from the evidence, with citations
+- `check` verifies any text without calling a model first
+- A freshness score from 0 to 100 per claim, based on the verdict, the age of the evidence and how many sources agree
+- Searches the official site and the open web in parallel for each claim
+- Heimdall's own model calls go back through Bifrost on their own virtual key and budget
+- A Next.js console with a mode switch, inline claims and a freshness panel
+
+### Tech Stack
+
+- Go (Bifrost plugin loaded as a `.so`)
+- Bifrost
+- Tavily
+- Next.js 16, React 19 (console)
+- Docker Compose
+
+### How It Works
+
+1. Bifrost's HTTP transport post-hook hands Heimdall the model's answer.
+2. One model call extracts the time-sensitive claims under a strict JSON schema.
+3. Tavily searches each claim, once on the open web and once restricted to the official domain.
+4. One call per claim judges it against the numbered search results only, with the model told not to use its own memory.
+5. Plain Go scores each claim and rewrites the response for the chosen mode.
+
+Recency falls to zero at a horizon set by category: 60 days for versions, 90 for pricing, and 180 for leadership and laws. A check adds about 6 to 10 seconds. Streaming responses pass through unchecked, and only OpenAI-format chat completions are covered today.
+
+### Links
+
+- [Deck](https://github.com/Chinteyley/heimdall/blob/main/docs/heimdall.pptx)
+
+<GitHubRepoInfo
+    owner="Chinteyley"
+    repo="heimdall"
+/>
