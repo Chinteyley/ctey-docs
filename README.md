@@ -33,10 +33,17 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## Project Structure
 
 - `content/docs/`: MDX documentation files for all projects
-- `lib/source.ts`: Content source adapter configuration
-- `app/(home)`: Landing page and static pages
-- `app/docs`: Documentation layout and pages
-- `app/api/search/route.ts`: Search functionality
+- `src/lib/source.ts`: Content source adapter configuration
+- `src/lib/projects.ts`: The project list, read from the content folders, and the face each project wears
+- `src/lib/faces.ts`: The shapes of the faces
+- `src/app/(home)`: Landing page
+- `src/app/docs`: Projects, write-ups and contact page
+- `src/app/og`: Share images
+- `src/app/api/search/route.ts`: Search functionality
+- `src/components/kitten/`: The sky, cards and page layouts
+- `src/gpu/fur/`: The WebGPU fur, built on [vgpu](https://github.com/vercel-labs/vgpu)
+
+The one-line descriptions on the projects page come from the cards in `content/docs/projects/index.mdx`.
 
 ## Contact
 

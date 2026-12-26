@@ -1,76 +1,66 @@
-import { Metadata } from "next";
-import { BentoGrid, BentoCell } from "@/components/bento/BentoGrid";
-import { HeroSection } from "@/components/bento/HeroSection";
-import { SkillsCard } from "@/components/bento/SkillsCard";
-import { AboutCard } from "@/components/bento/AboutCard";
-import { ProjectsCard } from "@/components/bento/ProjectsCard";
-import { ContactCard } from "@/components/bento/ContactCard";
-import { SITE_URL } from "@/lib/site";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Card } from '@/components/kitten/Card';
+import { FurStage } from '@/components/kitten/FurStage';
+import { Sky } from '@/components/kitten/Sky';
+import { countProjects } from '@/lib/projects';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Chintey - Software Developer",
+    absolute: 'Chintey - Software Developer',
   },
   description:
-    "Project docs for Chintey. TypeScript, Next.js, React, and macOS write-ups, with live links for Neko, Pocket No, and Jomnouy.",
+    'Project docs for Chintey. TypeScript, Next.js, React, and macOS write-ups, with live links for Neko, Pocket No, and Jomnouy.',
   openGraph: {
     url: `${SITE_URL}/`,
-    siteName: "Chintey",
-    images: "/og/image.png",
+    siteName: 'Chintey',
+    images: '/og/image.png',
   },
   twitter: {
-    card: "summary_large_image",
-    images: "/og/image.png",
+    card: 'summary_large_image',
+    images: '/og/image.png',
   },
   alternates: {
     canonical: SITE_URL,
   },
 };
 
+// The countdown is counted on the server, so the page is rebuilt every hour.
+export const revalidate = 3600;
+
+/** The same moment bacii.ctey.dev counts down to. */
+const BACII = Date.parse('2027-08-09T07:00:00+07:00');
+
 export default function HomePage() {
+  // eslint-disable-next-line react-hooks/purity -- a server component, rendered once per rebuild
+  const days = Math.ceil((BACII - Date.now()) / 86_400_000);
   return (
-    <div className="flex flex-1 flex-col items-center justify-center p-4 md:p-8">
-      <BentoGrid>
-        {/* Hero - Large left cell spanning 2 rows */}
-        <BentoCell
-          index={0}
-          className="col-span-1 md:col-span-4 lg:col-span-6 md:row-span-2"
-        >
-          <HeroSection />
-        </BentoCell>
-
-        {/* Skills - Medium top right */}
-        <BentoCell
-          index={1}
-          className="col-span-1 md:col-span-2 lg:col-span-4"
-        >
-          <SkillsCard />
-        </BentoCell>
-
-        {/* About - Small top right corner */}
-        <BentoCell
-          index={2}
-          className="col-span-1 md:col-span-2 lg:col-span-2"
-        >
-          <AboutCard />
-        </BentoCell>
-
-        {/* Projects - Wide bottom right */}
-        <BentoCell
-          index={3}
-          className="col-span-1 md:col-span-4 lg:col-span-6"
-        >
-          <ProjectsCard />
-        </BentoCell>
-
-        {/* Contact - Bottom left */}
-        <BentoCell
-          index={4}
-          className="col-span-1 md:col-span-6 lg:col-span-12"
-        >
-          <ContactCard />
-        </BentoCell>
-      </BentoGrid>
-    </div>
+    <FurStage>
+      <Sky face=">_>" star coat="navy" title="How I built it">
+        <p>I&apos;m Chintey. These are my notes on every app, gadget and agent I&apos;ve made.</p>
+        <div className="kit-actions">
+          <Link href="/docs/projects" className="kit-go">
+            See all {countProjects()} projects
+          </Link>
+          <Link href="/docs/contacts" className="kit-also">
+            Say hello
+          </Link>
+        </div>
+      </Sky>
+      <div className="kit-perches kit-featured">
+        <Card href="/docs/projects/jomnouy" name="Jomnouy" line="Exam prep with AI for Cambodia's Grade 12 students" face="^_^" joy="^w^" coat="pink" />
+        <Card href="/docs/projects/neko" name="Neko" line="A kitten in your Mac menu bar that chases the mouse" face="=^_^=" joy="=•w•=" coat="navy" />
+        <Card href="/docs/projects/pocket-no" name="Pocket No" line="Witty ways to say no, on your iPhone" face=">_<" joy="-_-" coat="gold" />
+        <Card
+          href="/docs/projects/bacii-countdown"
+          name="Bac II Countdown"
+          line={days > 0 ? 'Days until the national exam' : 'The exam is over'}
+          face={days > 0 ? String(days) : '^w^'}
+          coat="blue"
+        />
+        <Card href="/docs/projects/snapposts" name="SnapPosts" line="Turns a photo into a poster you can share" face="^_~" joy="~_^" coat="gold" />
+      </div>
+    </FurStage>
   );
 }

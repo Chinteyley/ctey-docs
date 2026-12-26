@@ -1,14 +1,12 @@
-import { source } from '@/lib/source';
-import {
-  DocsPage,
-  DocsBody,
-  DocsDescription,
-  DocsTitle,
-} from 'fumadocs-ui/layouts/flux/page';
-import { notFound } from 'next/navigation';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import { getMDXComponents } from '@/mdx-components';
+import { notFound } from 'next/navigation';
+import { ContactPage } from '@/components/kitten/ContactPage';
+import { ProjectsPage } from '@/components/kitten/ProjectsPage';
+import { WriteUp } from '@/components/kitten/WriteUp';
+import { listKinds, nameOf } from '@/lib/projects';
 import { isSeoExcludedSlug, resolveDocsCanonical } from '@/lib/seo';
+import { source } from '@/lib/source';
+import { getMDXComponents } from '@/mdx-components';
 
 export default async function Page(props: {
   params: Promise<{ slug?: string[] }>;
@@ -17,21 +15,29 @@ export default async function Page(props: {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const MDXContent = page.data.body;
+  // These two are laid out by hand. Their MDX still feeds search and the metadata below.
+  if (page.url === '/docs/projects') return <ProjectsPage kinds={listKinds()} />;
+  if (page.url === '/docs/contacts') return <ContactPage />;
+
+  const { body: MDXContent, toc } = await page.data.load();
+  const projects = listKinds().flatMap((kind) => kind.projects);
+  const at = projects.findIndex((project) => project.url === page.url);
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: 'clerk' }}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription>{page.data.description}</DocsDescription>
-      <DocsBody>
-        <MDXContent
-          components={getMDXComponents({
-            // this allows you to link to other pages with relative file paths
-            a: createRelativeLink(source, page),
-          })}
-        />
-      </DocsBody>
-    </DocsPage>
+    <WriteUp
+      title={nameOf(page)}
+      summary={page.data.description}
+      look={projects[at] ?? { face: '•_•', joy: '^_^', coat: 'navy' }}
+      toc={toc.filter((item) => item.depth <= 3)}
+      next={at >= 0 ? projects[(at + 1) % projects.length] : undefined}
+    >
+      <MDXContent
+        components={getMDXComponents({
+          // this allows you to link to other pages with relative file paths
+          a: createRelativeLink(source, page),
+        })}
+      />
+    </WriteUp>
   );
 }
 

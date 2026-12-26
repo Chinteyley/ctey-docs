@@ -10,9 +10,8 @@ export async function GET(
 	const page = source.getPage(slug.slice(0, -1));
 	if (!page) notFound();
 	return generateOGImage({
-		primaryTextColor: 'rgb(240,240,240)',
-		title: "Chintey - Software Developer",
-		description: 'Software Developer specializing in TypeScript, React, and React Native. Passionate about Anime and Open Source.',
+		title: 'Chintey',
+		description: 'Notes on every app, gadget and agent I have made',
 	});
 }
 

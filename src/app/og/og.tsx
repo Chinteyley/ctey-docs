@@ -1,98 +1,41 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import type { ReactElement, ReactNode } from 'react';
 
-type OGImageOptions = ConstructorParameters<typeof ImageResponse>[1];
+const asset = (name: string) => readFile(join(process.cwd(), 'src/app/og/assets', name));
 
-interface GenerateProps {
-    title: ReactNode;
-    description?: ReactNode;
-    primaryTextColor?: string;
-}
+/** The furry mascot, photographed in the home page's sky, over a title in the site's lettering. */
+export async function generateOGImage({ title, description }: { title: string; description?: string }) {
+  const [mascot, dela, zen] = await Promise.all([asset('mascot.jpg'), asset('dela.ttf'), asset('zen.ttf')]);
+  const size = title.length > 34 ? 56 : title.length > 12 ? 72 : 104;
 
-export function generateOGImage(
-    options: GenerateProps & OGImageOptions,
-): ImageResponse {
-    const { title, description, primaryTextColor, ...rest } = options;
-
-    return new ImageResponse(
-        generate({
-            title,
-            description,
-            primaryTextColor,
-        }),
-        {
-            width: 1200,
-            height: 630,
-            ...rest,
-        },
-    );
-}
-
-export function generate({
-                             primaryTextColor = 'rgb(255,150,255)',
-                             ...props
-                         }: GenerateProps): ReactElement {
-    return (
-        <div
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                width: '100%',
-                height: '100%',
-                color: 'white',
-                backgroundColor: 'rgb(10,10,10)',
-            }}
-        >
-            <div
-                style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    width: '100%',
-                    height: '100%',
-                    padding: '4rem',
-                }}
-            >
-                <p
-                    style={{
-                        fontWeight: 600,
-                        fontSize: '76px',
-                    }}
-                >
-                    {props.title}
-                </p>
-                <p
-                    style={{
-                        fontSize: '48px',
-                        color: 'rgba(240,240,240,0.7)',
-                    }}
-                >
-                    {props.description}
-                </p>
-                <div
-                    style={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: '24px',
-                        marginTop: 'auto',
-                        color: primaryTextColor,
-                    }}
-                >
-                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="">
-                        <path d="M10 16h4"></path>
-                        <path d="m2 16 4-4-4-4"></path>
-                        <path d="m18 16 4-4-4-4"></path>
-                    </svg>
-                    <p
-                        style={{
-                            fontSize: '46px',
-                            fontWeight: 600,
-                        }}
-                    >
-                        CTEY
-                    </p>
-                </div>
+  return new ImageResponse(
+    (
+      <div style={{ display: 'flex', width: '100%', height: '100%', color: '#0b1533', backgroundColor: '#86c8ff' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a PNG, not a page */}
+        <img
+          src={`data:image/jpeg;base64,${mascot.toString('base64')}`}
+          width={1200}
+          height={630}
+          style={{ position: 'absolute', top: 0, left: 0 }}
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', width: '100%', padding: '0 64px 30px' }}>
+          <div style={{ display: 'block', color: '#2447c8', fontFamily: 'Dela', fontSize: size, lineHeight: 1.1, lineClamp: 2 }}>{title}</div>
+          {description ? (
+            <div style={{ display: 'block', marginTop: 26, fontFamily: 'Zen', fontSize: 30, lineHeight: 1.35, lineClamp: 1 }}>
+              {description}
             </div>
+          ) : null}
         </div>
-    );
+      </div>
+    ),
+    {
+      width: 1200,
+      height: 630,
+      fonts: [
+        { name: 'Dela', data: dela },
+        { name: 'Zen', data: zen },
+      ],
+    },
+  );
 }
