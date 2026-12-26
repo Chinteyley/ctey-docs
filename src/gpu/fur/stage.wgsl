@@ -30,3 +30,18 @@ export fn rootOf(strokes: ptr<storage, array<Stroke>, read>, s: Strand) -> Root 
   let out = way * s.place.z + vec2f(-way.y, way.x) * s.place.w;
   return Root(stroke.ends.xy + ab * f + out * r, vec3f(out, sqrt(max(1.0 - dot(out, out), 0.0))), r, stroke.coat.rgb);
 }
+
+// Flat tones, like brush edges. The skin and the hairs on it share them, so the two read as one coat.
+// Jitter roughens the edges between tones, and nap is how far the hair is brushed towards the light.
+export fn toneOf(coat: vec3f, n: vec3f, at: vec2f, hand: vec2f, night: f32, jitter: f32, nap: f32) -> vec3f {
+  let lamp = normalize(vec3f(hand - at, 260.0));
+  let sky = normalize(vec3f(-0.36, -0.66, 0.62));
+  let lit = mix(dot(n, sky), dot(n, lamp), 0.3) + jitter;
+  // Dark coats catch the sky, bright ones just get brighter.
+  let bright = smoothstep(0.35, 0.6, max(coat.r, coat.g));
+  let gleam = mix(vec3f(0.5, 0.68, 1.0), mix(coat, vec3f(1.0), 0.55), bright);
+  var color = mix(coat * mix(0.62, 0.8, bright), coat, smoothstep(0.1, 0.3, lit));
+  color = mix(color, mix(coat, gleam, mix(0.2, 0.14, night) + 0.2 * bright), smoothstep(0.62, 0.84, lit));
+  color = mix(color, mix(coat, gleam, 0.3 + 0.25 * bright), 0.6 * smoothstep(0.3, 0.5, nap));
+  return color * (1.0 - 0.22 * smoothstep(0.3, 0.5, -nap));
+}

@@ -2,7 +2,7 @@ import { mould, THICK, type Edge } from '@/lib/faces';
 
 // A face is a handful of weights on springs: each wants to be home, and each drags its neighbours.
 const HOME = 210;
-const DRAG = 7.5;
+const DRAG = 11;
 const PULL = 260;
 const POKE = 2600;
 const GRIP = 1500;
@@ -133,7 +133,7 @@ export class Body {
         w.x += w.vx * h;
         w.y += w.vy * h;
       });
-      moving = this.weights.some((w, i) => Math.abs(w.vx) + Math.abs(w.vy) > 1.5 || Math.abs(push[i][0]) + Math.abs(push[i][1]) > HOME * 0.4);
+      moving = this.weights.some((w, i) => Math.abs(w.vx) + Math.abs(w.vy) > 5 || Math.abs(push[i][0]) + Math.abs(push[i][1]) > HOME * 0.5);
     }
     return moving;
   }
