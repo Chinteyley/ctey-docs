@@ -4,8 +4,8 @@
   "description": "Project docs by Chintey Ley for TypeScript, Next.js, React, and macOS work",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#86c8ff",
+  "theme_color": "#86c8ff",
   "icons": [
     {
       "src": "/app-icon.png",

@@ -1,3 +1,4 @@
+import { wgslTurbopackRule } from '@vgpu/wgsl/next';
 import { createMDX } from 'fumadocs-mdx/next';
 
 const withMDX = createMDX();
@@ -5,6 +6,9 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  turbopack: {
+    rules: { '*.wgsl': wgslTurbopackRule({ minify: true }) },
+  },
   // Project pages embed screenshots straight from each repo's README.
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'raw.githubusercontent.com', pathname: '/Chinteyley/**' }],

@@ -1,4 +1,5 @@
 import { generateOGImage } from '@/app/og/og';
+import { nameOf } from '@/lib/projects';
 import { source } from '@/lib/source';
 import { notFound } from 'next/navigation';
 
@@ -10,8 +11,7 @@ export async function GET(
 	const page = source.getPage(slug.slice(0, -1));
 	if (!page) notFound();
 	return generateOGImage({
-		primaryTextColor: 'rgb(240,240,240)',
-		title: page.data.title,
+		title: nameOf(page),
 		description: page.data.description,
 	});
 }

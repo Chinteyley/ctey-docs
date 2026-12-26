@@ -1,20 +1,32 @@
 import '@/app/global.css';
+import '@/components/kitten/kitten.css';
 import { RootProvider } from 'fumadocs-ui/provider/next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { WebsiteJsonLd, PersonJsonLd } from '@/components/JsonLd';
+import { SiteFooter } from '@/components/kitten/SiteFooter';
+import { SiteHeader } from '@/components/kitten/SiteHeader';
 import { Analytics } from '@vercel/analytics/next';
 import { BRAND_HOME_URL, SITE_KEYWORDS, SITE_URL } from '@/lib/site';
 
-const inter = Inter({
-  subsets: ['latin'],
+// Latin subsets, self-hosted. The Google versions of these families ship hundreds of Japanese slices.
+const dela = localFont({ src: './fonts/dela-gothic-one-latin.woff2', weight: '400', variable: '--font-dela' });
+const zen = localFont({
+  src: [
+    { path: './fonts/zen-kaku-gothic-new-500-latin.woff2', weight: '500' },
+    { path: './fonts/zen-kaku-gothic-new-700-latin.woff2', weight: '700' },
+  ],
+  variable: '--font-zen',
 });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff'
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#86c8ff' },
+    { media: '(prefers-color-scheme: dark)', color: '#16224f' },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -86,9 +98,13 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.className} suppressHydrationWarning>
+    <html lang="en" className={`${dela.variable} ${zen.variable}`} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
-        <RootProvider>{children}</RootProvider>
+        <RootProvider>
+          <SiteHeader />
+          <main>{children}</main>
+          <SiteFooter />
+        </RootProvider>
         <WebsiteJsonLd />
         <PersonJsonLd />
         <Analytics />

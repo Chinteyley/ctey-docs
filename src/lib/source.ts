@@ -1,7 +1,11 @@
-import { docs } from '../../.source/server';
+import { defineDocs } from 'fumadocs-mdx/macro';
 import { loader } from 'fumadocs-core/source';
 import { icons } from 'lucide-react';
 import { createElement } from 'react';
+
+const docs = defineDocs({
+  dir: 'content/docs',
+});
 
 // See https://fumadocs.vercel.app/docs/headless/source-api for more info
 export const source = loader({

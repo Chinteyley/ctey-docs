@@ -1,0 +1,4 @@
+# vgpu can also run in Node through these two. The site only uses it in the browser, so their install scripts stay off.
+allowBuilds:
+  '@vgpu/adapter-node': false
+  webgpu: false

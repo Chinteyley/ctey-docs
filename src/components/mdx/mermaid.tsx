@@ -1,14 +1,15 @@
 'use client';
 
-import { use, useEffect, useId, useState } from 'react';
+import { use, useId, useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 
 export function Mermaid({ chart }: { chart: string }) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Diagrams are drawn in the browser only.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   if (!mounted) return null;
 
@@ -36,7 +37,6 @@ function MermaidContent({ chart }: { chart: string }) {
     startOnLoad: false,
     securityLevel: 'loose',
     fontFamily: 'inherit',
-    themeCSS: 'margin: 1.5rem auto 0;',
     theme: resolvedTheme === 'dark' ? 'dark' : 'default',
   });
 
@@ -48,6 +48,7 @@ function MermaidContent({ chart }: { chart: string }) {
 
   return (
     <div
+      className="mt-6 [&>svg]:mx-auto"
       ref={(container) => {
         if (container) bindFunctions?.(container);
       }}
