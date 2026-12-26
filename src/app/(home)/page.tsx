@@ -55,7 +55,15 @@ export default function HomePage() {
         <Card
           href="/docs/projects/bacii-countdown"
           name="Bac II Countdown"
-          line={days > 0 ? 'Days until the national exam' : 'The exam is over'}
+          line={
+            days > 0 ? (
+              <>
+                <span className="sr-only">{days} </span>Days until the national exam
+              </>
+            ) : (
+              'The exam is over'
+            )
+          }
           face={days > 0 ? String(days) : '^w^'}
           coat="blue"
         />

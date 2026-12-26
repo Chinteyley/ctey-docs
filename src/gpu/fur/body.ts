@@ -93,11 +93,12 @@ export class Body {
     return best < 0 ? null : best;
   }
 
-  /** Returns whether it is still moving. */
+  /** Returns whether it is still moving. Held down by a hand it comes to rest away from home, so it is the forces that count. */
   step(dt: number, hand: Hand | null, held: number | null): boolean {
     const steps = 4;
     const h = dt / steps;
     const reach = this.thick * 1.5;
+    let moving = false;
     for (let s = 0; s < steps; s++) {
       const push = this.weights.map((w, i) => {
         let ax = (w.hx - w.x) * HOME - w.vx * DRAG;
@@ -132,8 +133,9 @@ export class Body {
         w.x += w.vx * h;
         w.y += w.vy * h;
       });
+      moving = this.weights.some((w, i) => Math.abs(w.vx) + Math.abs(w.vy) > 1.5 || Math.abs(push[i][0]) + Math.abs(push[i][1]) > HOME * 0.4);
     }
-    return this.weights.some((w) => Math.abs(w.vx) + Math.abs(w.vy) > 1.5 || Math.abs(w.x - w.hx) + Math.abs(w.y - w.hy) > 0.4);
+    return moving;
   }
 
   rush() {

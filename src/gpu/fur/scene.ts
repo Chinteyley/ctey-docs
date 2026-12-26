@@ -36,7 +36,17 @@ export async function createFur(gpu: Gpu, output: Surface, mostStrokes: number) 
   const comb = compute(gpu, combShader, { set: { stage, strokes, strands, springs, count } });
   const hide = draw(gpu, { shader: hideShader, vertices: 6, set: { stage, strokes } });
   const hair = draw(gpu, { shader: furShader, vertices: 18, set: { stage, strokes, strands, springs } });
-  await Promise.all([comb.compile(), hide.compile(output), hair.compile(output)]);
+  const dispose = () => {
+    for (const it of [comb, hide, hair]) it.dispose();
+    // The public types hide it, but buffers can be freed before the device goes.
+    for (const it of [stage, count, strokes, strands, springs]) if ('destroy' in it && typeof it.destroy === 'function') it.destroy();
+  };
+  try {
+    await Promise.all([comb.compile(), hide.compile(output), hair.compile(output)]);
+  } catch (error) {
+    dispose();
+    throw error;
+  }
 
   const strokeData = new Float32Array(mostStrokes * PADDED);
   let grown = '';
@@ -107,10 +117,6 @@ export async function createFur(gpu: Gpu, output: Surface, mostStrokes: number) 
         pass.draw(hair, { instances: live });
       });
     },
-    dispose() {
-      for (const it of [comb, hide, hair]) it.dispose();
-      // The public type hides it, but storage buffers can be freed without waiting for the collector.
-      for (const it of [strokes, strands, springs]) if ('destroy' in it && typeof it.destroy === 'function') it.destroy();
-    },
+    dispose,
   };
 }

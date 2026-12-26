@@ -6,6 +6,15 @@ export type Loop = {
   stop(): void;
 };
 
+// The device outlives every scene, so what waits on it must not hold on to a scene that has stopped.
+function whenLost(gpu: Gpu, run: () => void): () => void {
+  const link: { run?: () => void } = { run };
+  gpu.lost.then(() => link.run?.());
+  return () => {
+    link.run = undefined;
+  };
+}
+
 // Drives one canvas. It only runs while the root it covers is on screen and the tab is visible,
 // and it sleeps when tick() returns false, so a scene at rest costs nothing.
 // With reduced motion each wake() renders a single still frame.
@@ -42,12 +51,10 @@ export function runLoop(gpu: Gpu, { canvas, root }: { canvas: HTMLCanvasElement;
     schedule();
   });
   io.observe(root);
-  const resize = new ResizeObserver(wake);
-  resize.observe(canvas);
   document.addEventListener("visibilitychange", schedule);
   reduced.addEventListener("change", wake);
   // A lost device never comes back: uncover the still image underneath.
-  gpu.lost.then(() => {
+  const unlink = whenLost(gpu, () => {
     stopped = true;
     cancelAnimationFrame(raf);
     delete canvas.dataset.ready;
@@ -59,7 +66,7 @@ export function runLoop(gpu: Gpu, { canvas, root }: { canvas: HTMLCanvasElement;
       stopped = true;
       cancelAnimationFrame(raf);
       io.disconnect();
-      resize.disconnect();
+      unlink();
       document.removeEventListener("visibilitychange", schedule);
       reduced.removeEventListener("change", wake);
     },

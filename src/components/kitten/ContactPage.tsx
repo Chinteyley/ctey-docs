@@ -15,7 +15,9 @@ export function ContactPage() {
   return (
     <FurStage>
       <Sky face=">_>" star coat="navy" title="Say hello">
-        <p>Email is quickest. I answer within one to two business days.</p>
+        <p id="preferred-contact-method">
+          Email is quickest. <span id="response-time">I answer within one to two business days.</span>
+        </p>
       </Sky>
       <div id="platforms" className="kit-perches kit-featured">
         <Card href="mailto:hello@ctey.dev" name="Email" line="hello@ctey.dev" face="•w•" joy="^w^" coat="gold" />

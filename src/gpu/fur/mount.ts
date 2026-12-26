@@ -61,7 +61,10 @@ export async function mountFur({ canvas, root, signal }: Parts): Promise<void> {
     return surface(gpu, canvas, { dpr: [0.25, Math.min(sharpest, limit)], clearColor: [0, 0, 0, 0], depth: true, msaa: true });
   };
   let output = open(2);
-  const scene = await createFur(gpu, output, tiles.length * MOST_STROKES);
+  const scene = await createFur(gpu, output, tiles.length * MOST_STROKES).catch((error: unknown) => {
+    output.dispose();
+    throw error;
+  });
   if (signal.aborted) {
     scene.dispose();
     output.dispose();
