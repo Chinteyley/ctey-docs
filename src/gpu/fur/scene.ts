@@ -10,9 +10,9 @@ const STROKE_FLOATS = 6;
 const PADDED = 12;
 const EDGE_FLOATS = STROKE_FLOATS * PIECES;
 const STRAND_FLOATS = 8;
-const MOST_HAIRS = 60_000;
+const MOST_HAIRS = 16_000;
 /** Square pixels of coat per hair. */
-const SPARSE = 5.2;
+const SPARSE = 10;
 /** How long combed hair takes to stand up again, in seconds. */
 const RECOVERY = 2.2;
 
@@ -35,7 +35,7 @@ export async function createFur(gpu: Gpu, output: Surface, mostStrokes: number) 
   const springs = storage(gpu, MOST_HAIRS * STRAND_FLOATS * 4);
   const comb = compute(gpu, combShader, { set: { stage, strokes, strands, springs, count } });
   const hide = draw(gpu, { shader: hideShader, vertices: 6, set: { stage, strokes } });
-  const hair = draw(gpu, { shader: furShader, vertices: 18, set: { stage, strokes, strands, springs } });
+  const hair = draw(gpu, { shader: furShader, vertices: 3, set: { stage, strokes, strands, springs } });
   const dispose = () => {
     for (const it of [comb, hide, hair]) it.dispose();
     // The public types hide it, but buffers can be freed before the device goes.
@@ -77,8 +77,11 @@ export async function createFur(gpu: Gpu, output: Surface, mostStrokes: number) 
         const x = luck() * (long + 2 * r) - r;
         const across = luck() * 2 - 1;
         const past = x < 0 ? x / r : x > long ? (x - long) / r : 0;
-        if (past * past + across * across > 1) continue;
-        hairs.push(stroke, Math.min(Math.max(x / long, 0), 1), past, across, luck(), luck(), luck(), luck());
+        const out = Math.hypot(past, across);
+        if (out > 1) continue;
+        // Spread evenly over the round body, not over its outline, so the edge gets its share.
+        const lean = Math.sin((out * Math.PI) / 2) / Math.max(out, 1e-3);
+        hairs.push(stroke, Math.min(Math.max(x / long, 0), 1), past * lean, across * lean, luck(), luck(), luck(), luck());
       }
     }
     live = hairs.length / STRAND_FLOATS;

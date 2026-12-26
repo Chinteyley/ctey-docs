@@ -6,7 +6,7 @@ import { Body } from './body';
 import { createFur, type Rgb } from './scene';
 
 type Parts = {
-  /** Lies over the root, and slides along it when the root is taller than a couple of windows. */
+  /** Lies over the root, and slides along it when the root is much taller than the window. */
   canvas: HTMLCanvasElement;
   /** Holds the [data-tile] tiles. Each has one [data-face] marking where its face sits. */
   root: HTMLElement;
@@ -56,11 +56,13 @@ export async function mountFur({ canvas, root, signal }: Parts): Promise<void> {
   });
   const star = tiles.find((tile) => tile.seat.dataset.star !== undefined);
 
+  const near = (tile: Tile) => tile.node.hasAttribute('data-furry');
+
   const open = (sharpest: number) => {
     const limit = gpu.gpu.limits.maxTextureDimension2D / (canvas.clientHeight * 1.05);
     return surface(gpu, canvas, { dpr: [0.25, Math.min(sharpest, limit)], clearColor: [0, 0, 0, 0], depth: true, msaa: true });
   };
-  let output = open(2);
+  let output = open(1.5);
   const scene = await createFur(gpu, output, tiles.length * MOST_STROKES).catch((error: unknown) => {
     output.dispose();
     throw error;
@@ -158,6 +160,10 @@ export async function mountFur({ canvas, root, signal }: Parts): Promise<void> {
     const shown: Tile[] = [];
     for (const tile of tiles) {
       const { body } = tile;
+      const close = tile.bottom > top - MARGIN && tile.top < top + innerHeight + MARGIN;
+      tile.node.toggleAttribute('data-furry', close);
+      if (!close && held?.tile !== tile) continue;
+      shown.push(tile);
       const dx = hand.x - body.x;
       const dy = hand.y - body.y;
       const far = Math.hypot(dx, dy) || 1;
@@ -167,10 +173,6 @@ export async function mountFur({ canvas, root, signal }: Parts): Promise<void> {
       const mine = held?.tile === tile;
       if (still) body.rush();
       else if (body.step(dt, hand.known && (mine || !held) ? hand : null, mine ? held!.weight : null)) moving = true;
-
-      const near = tile.bottom > top - MARGIN && tile.top < top + innerHeight + MARGIN;
-      tile.node.toggleAttribute('data-furry', near);
-      if (near) shown.push(tile);
     }
     scene.render(
       frame,
@@ -249,17 +251,17 @@ export async function mountFur({ canvas, root, signal }: Parts): Promise<void> {
     }
   }
 
-  // Every few seconds somebody blinks.
+  // Every few seconds somebody on screen blinks.
   const alarm = setInterval(() => {
     if (document.hidden || reduced.matches || held) return;
-    const awake = tiles.filter((tile) => tile !== pointed && shut(tile.face));
+    const awake = tiles.filter((tile) => near(tile) && tile !== pointed && shut(tile.face));
     blinking = awake[Math.floor(Math.random() * awake.length)] ?? null;
     loop.wake();
     setTimeout(() => {
       blinking = null;
       loop.wake();
     }, 170);
-  }, 2600);
+  }, 5200);
 
   signal.addEventListener('abort', () => {
     clearInterval(alarm);

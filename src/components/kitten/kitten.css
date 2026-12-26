@@ -15,8 +15,8 @@
 .dark .blue { --coat: #5f83ff; --seat: #ffd75a; --on: #0b1533; }
 
 .kit-stage { position: relative; }
-/* Two windows tall at most. On longer pages it slides along as you scroll. */
-.kit-fur { position: absolute; inset: 0 0 auto; z-index: 1; width: 100%; height: min(100%, 200lvh); pointer-events: none; }
+/* A bit taller than the window. On longer pages it slides along as you scroll. */
+.kit-fur { position: absolute; inset: 0 0 auto; z-index: 1; width: 100%; height: min(100%, 100lvh + 320px); pointer-events: none; }
 .seat svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .kit-fur[data-ready] ~ [data-furry] .seat svg,
 .kit-fur[data-ready] ~ * [data-furry] .seat svg { visibility: hidden; }
